@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Page not found — {{ brand }}{% endblock %}
+{% block content %}
+<div class="wrap center" style="padding:110px 22px">
+  <div style="font-size:3.4rem">💔</div>
+  <h2 style="margin-top:12px">This page isn't here (or isn't yours to see)</h2>
+  <p class="sub" style="margin:10px auto 28px">The link may be wrong, or the page hasn't been published yet.
+    If someone sent you a surprise, double-check the link they shared.</p>
+  <a class="btn primary" href="{{ url_for('index') }}">Back to {{ brand }}</a>
+</div>
+{% endblock %}

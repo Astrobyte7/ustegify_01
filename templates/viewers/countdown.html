@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>⏳ Counting down for {{ p.recipient }}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏳</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Great+Vibes&family=Outfit:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;font-family:'Outfit',sans-serif;color:#f2ecff;text-align:center;overflow:hidden;
+  padding:44px 16px 100px;background:#0e1641;
+  background-image:radial-gradient(720px 500px at 50% -8%,rgba(107,123,255,.2),transparent 62%),
+                   radial-gradient(520px 400px at 90% 100%,rgba(238,201,138,.12),transparent 60%);
+}
+.star{position:fixed;color:#eec98a;font-size:9px;opacity:0;animation:tw 3s infinite;pointer-events:none}
+@keyframes tw{0%,100%{opacity:0}50%{opacity:.8}}
+.pre{font-size:.8rem;letter-spacing:.28em;text-transform:uppercase;color:#8f95c9}
+h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(2.4rem,9vw,3.8rem);
+  color:#ffd9a3;margin:8px 0 2px;text-shadow:0 4px 30px rgba(238,201,138,.4)}
+.sub{color:#8f95c9;font-size:.95rem;margin-bottom:34px}
+.clock{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(94vw,560px)}
+.cell{background:rgba(20,26,60,.7);border:1px solid rgba(238,201,138,.25);border-radius:20px;
+  padding:22px 4px 16px;backdrop-filter:blur(8px);box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.cell b{display:block;font-size:clamp(1.9rem,7vw,3rem);font-weight:700;color:#fff;
+  font-variant-numeric:tabular-nums;line-height:1}
+.cell b.tick{animation:pop .45s}
+@keyframes pop{40%{transform:scale(1.18);color:#ffd9a3}}
+.cell span{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:#8f95c9}
+.until{margin-top:20px;color:#b8bce6;font-size:.95rem}
+.until b{color:#ffd9a3}
+.peek{margin-top:26px;background:none;border:1px solid rgba(238,201,138,.4);color:#ffd9a3;
+  padding:10px 22px;border-radius:999px;font-family:'Outfit',sans-serif;font-size:.88rem;cursor:pointer}
+
+.boom{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;
+  background:rgba(4,6,20,.88);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .9s}
+.boom.show{opacity:1;pointer-events:auto}
+canvas.fw{position:fixed;inset:0;z-index:21;pointer-events:none}
+.bcard{position:relative;z-index:22;width:min(92vw,540px);max-height:84dvh;overflow:auto;
+  background:rgba(16,20,52,.95);border:1px solid rgba(238,201,138,.35);border-radius:26px;
+  padding:42px 30px;box-shadow:0 30px 90px rgba(0,0,0,.7);
+  transform:translateY(26px) scale(.94);transition:transform .9s}
+.boom.show .bcard{transform:none}
+.bcard .big{font-size:2.8rem}
+.bcard h2{font-family:'Great Vibes',cursive;font-weight:400;font-size:2.4rem;color:#ffd9a3;margin:8px 0 16px}
+.bbody{font-family:'Cormorant Garamond',serif;font-size:1.35rem;line-height:1.66;white-space:pre-line;text-align:left}
+.bfrom{margin-top:20px;font-family:'Great Vibes',cursive;font-size:1.9rem;color:#ffb6cc;text-align:right}
+</style>
+</head>
+<body>
+
+<div class="pre">{{ p.sender }} is counting the seconds, {{ p.recipient }}</div>
+<h1>{{ c.event }}</h1>
+<p class="sub">Something special unlocks the moment this hits zero ✨</p>
+
+<div class="clock">
+  <div class="cell"><b id="cd">0</b><span>days</span></div>
+  <div class="cell"><b id="ch">0</b><span>hours</span></div>
+  <div class="cell"><b id="cm">0</b><span>minutes</span></div>
+  <div class="cell"><b id="cs">0</b><span>seconds</span></div>
+</div>
+<p class="until" id="until"></p>
+{% if demo or preview %}<button class="peek" id="peek">Skip to the moment ✨ (preview only)</button>{% endif %}
+
+<div class="boom" id="boom">
+  <canvas class="fw" id="fw"></canvas>
+  <div class="bcard">
+    <div class="big">🎆</div>
+    <h2>The moment is here!</h2>
+    <p class="bbody">{{ c.message }}</p>
+    <p class="bfrom">— {{ p.sender }}</p>
+  </div>
+</div>
+
+{% include 'viewers/_chrome.html' %}
+<script>
+{% if demo %}
+const TARGET = new Date(Date.now() + 110684999);  /* demo: always starts at 1d 6h 44m 44s remaining */
+{% else %}
+const TARGET = new Date({{ c.target|tojson }});
+{% endif %}
+document.getElementById('until').innerHTML = 'until <b>' +
+  TARGET.toLocaleString('en-IN', { day:'numeric', month:'long', year:'numeric', hour:'numeric', minute:'2-digit' }) + '</b>';
+
+const els = { d: cdEl('cd'), h: cdEl('ch'), m: cdEl('cm'), s: cdEl('cs') };
+function cdEl(id){ return document.getElementById(id); }
+let fired = false, prev = {};
+
+function set(el, v, key) {
+  v = String(v);
+  if (prev[key] !== v) { el.textContent = v; el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick'); prev[key] = v; }
+}
+function tick() {
+  const diff = TARGET - Date.now();
+  if (diff <= 0) { if (!fired) celebrate(); return; }
+  set(els.d, Math.floor(diff / 864e5), 'd');
+  set(els.h, String(Math.floor(diff / 36e5) % 24).padStart(2, '0'), 'h');
+  set(els.m, String(Math.floor(diff / 6e4) % 60).padStart(2, '0'), 'm');
+  set(els.s, String(Math.floor(diff / 1e3) % 60).padStart(2, '0'), 's');
+}
+tick(); const iv = setInterval(tick, 250);
+
+function celebrate() {
+  fired = true; clearInterval(iv);
+  document.getElementById('boom').classList.add('show');
+  fireworks(6000);
+  window.confettiBurst(4000);
+}
+const pk = document.getElementById('peek');
+if (pk) pk.addEventListener('click', celebrate);
+
+/* fireworks */
+function fireworks(dur) {
+  const cv = document.getElementById('fw'), ctx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#ffd9a3', '#ff5c8d', '#c86bff', '#6b7bff', '#5dd6a2', '#fff'];
+  let parts = [], t0 = performance.now(), lastBoom = 0;
+  function boom() {
+    const x = cv.width * (.15 + Math.random() * .7), y = cv.height * (.12 + Math.random() * .45);
+    const c = cols[Math.random() * cols.length | 0];
+    for (let i = 0; i < 46; i++) {
+      const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 4;
+      parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c });
+    }
+  }
+  (function frame(t) {
+    if (t - lastBoom > 620 && t - t0 < dur - 900) { lastBoom = t; boom(); }
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    parts = parts.filter(p => p.life > 0);
+    parts.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += .045; p.life -= .014;
+      ctx.globalAlpha = Math.max(p.life, 0);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(p.x, p.y, 2.6, 2.6);
+    });
+    ctx.globalAlpha = 1;
+    if (t - t0 < dur || parts.length) requestAnimationFrame(frame);
+  })(t0);
+}
+
+/* twinkles */
+for (let i = 0; i < 28; i++) {
+  const s = document.createElement('i');
+  s.className = 'star'; s.textContent = '✦'; s.style.fontStyle = 'normal';
+  s.style.left = Math.random() * 100 + '%'; s.style.top = Math.random() * 100 + '%';
+  s.style.animationDelay = Math.random() * 3 + 's';
+  document.body.appendChild(s);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}It's live! — {{ brand }}{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <div class="panel center" style="margin-top:56px">
+    <div style="font-size:3.4rem;line-height:1">🎉</div>
+    <h1 class="serif" style="font-size:2.2rem;margin:10px 0 6px">It's live, {{ p.sender }}!</h1>
+    <p class="mut" style="margin-bottom:28px">{{ p.recipient }}'s surprise is published and locked.
+      Send the link… then the code. Let the suspense do its thing 😉</p>
+
+    <div class="testmode" style="margin-bottom:24px">⏳ Live for {{ account_ttl_days }} days on your active account. Make as many more pages as you like — extend your account any time to keep them all live.</div>
+
+    <div style="display:grid;gap:14px;text-align:left">
+      <div class="reveal-box">
+        <span class="lbl">The private link</span>
+        <code id="lnk">{{ link }}</code>
+        <button class="btn ghost" onclick="cp('lnk', this)">📋 Copy link</button>
+      </div>
+      <div class="reveal-box">
+        <span class="lbl">The secret code</span>
+        <span class="pin-big" id="pin">{{ p.pin }}</span>
+        <button class="btn ghost" onclick="cp('pin', this)">📋 Copy code</button>
+      </div>
+    </div>
+
+    <div style="display:grid;gap:12px;margin-top:24px">
+      <a class="btn wa big" href="{{ wa }}" target="_blank">💬 Share on WhatsApp</a>
+      <a class="btn primary" href="{{ url_for('view_page', slug=p.slug) }}" target="_blank">Open the page →</a>
+      <a class="btn ghost" href="{{ url_for('dashboard') }}">Go to my pages</a>
+    </div>
+    <p class="mut small" style="margin-top:22px">Pro move: send the link tonight, and the code exactly at 12:00 AM. 🕛</p>
+  </div>
+</div>
+<canvas id="cf" style="position:fixed;inset:0;pointer-events:none;z-index:99"></canvas>
+<script>
+function cp(id, btn){
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.textContent.trim()).then(() => {
+    const t = btn.textContent; btn.textContent = '✅ Copied!';
+    setTimeout(() => btn.textContent = t, 1400);
+  });
+}
+/* confetti burst on load */
+(() => {
+  const cv = document.getElementById('cf'), ctx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#ff5c8d','#eec98a','#c86bff','#ffa3c0','#5dd6a2'];
+  const ps = Array.from({length: 140}, () => ({
+    x: Math.random()*cv.width, y: -20 - Math.random()*cv.height*.5,
+    s: 5+Math.random()*7, vy: 2+Math.random()*3.4, vx: -1.4+Math.random()*2.8,
+    r: Math.random()*Math.PI, vr: -.12+Math.random()*.24,
+    c: cols[Math.random()*cols.length|0]
+  }));
+  let t0 = performance.now();
+  (function tick(t){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6); ctx.restore();
+    });
+    if (t - t0 < 3600) requestAnimationFrame(tick); else cv.remove();
+  })(t0);
+})();
+</script>
+{% endblock %}

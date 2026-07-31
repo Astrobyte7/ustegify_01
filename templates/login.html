@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Log in — {{ brand }}{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <div class="panel" style="max-width:460px;margin-inline:auto">
+    <div class="center" style="margin-bottom:24px">
+      <div style="font-size:2.4rem">🔑</div>
+      <h1 class="serif" style="font-size:1.8rem;margin-top:6px">Welcome back</h1>
+      <p class="mut small">Your pages (and their secret codes) are waiting.</p>
+    </div>
+    <form method="post" class="form">
+      <input type="hidden" name="next" value="{{ request.args.get('next','') }}">
+      <label>Email
+        <input type="email" name="email" required placeholder="you@example.com" autocomplete="email"></label>
+      <label>Password
+        <input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn primary big">Log in →</button>
+      <p class="mut small" style="text-align:center;font-weight:400;margin-top:-4px">
+        <a href="{{ url_for('forgot') }}">Forgot your password?</a>
+      </p>
+    </form>
+
+    <div class="or-div"><span>or</span></div>
+
+    <form method="post" action="{{ url_for('login_email') }}" class="form">
+      <input type="hidden" name="next" value="{{ request.args.get('next','') }}">
+      <label>Log in with just your email
+        <input type="email" name="email" required placeholder="you@example.com" autocomplete="email"></label>
+      <button class="btn ghost big">✉️ Email me a login link</button>
+      <p class="mut small" style="text-align:center;font-weight:400;margin-top:-4px">
+        No password needed — we'll send a one-time link. New here? This signs you up too.
+      </p>
+    </form>
+
+    <p class="auth-alt">Prefer a password? <a href="{{ url_for('signup', next=request.args.get('next','')) }}">Create an account</a></p>
+  </div>
+</div>
+{% endblock %}

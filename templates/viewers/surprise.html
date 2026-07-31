@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>💌 A surprise for {{ p.recipient }}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Great+Vibes&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'Outfit',sans-serif;color:#fbeaf1;overflow:hidden;text-align:center;padding:24px 16px;
+  background:#370f28;
+  background-image:radial-gradient(640px 460px at 50% 30%,rgba(255,92,141,.17),transparent 65%);
+}
+.pre{font-size:.8rem;letter-spacing:.26em;text-transform:uppercase;color:#b48fa2;margin-bottom:6px}
+h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(2.5rem,9vw,3.6rem);
+  color:#ffa3c0;margin-bottom:34px}
+.env{position:relative;width:min(84vw,340px);aspect-ratio:340/230;cursor:pointer;
+  filter:drop-shadow(0 24px 50px rgba(0,0,0,.5));transition:transform .25s}
+.env:hover{transform:scale(1.03)}
+.env .back{position:absolute;inset:0;border-radius:12px;background:linear-gradient(#a63d63,#7d2b4a)}
+.env .paper{position:absolute;left:6%;right:6%;top:8%;bottom:6%;border-radius:8px;
+  background:linear-gradient(#fff6ef,#f7e3d4);transition:transform 1s .55s cubic-bezier(.2,.8,.25,1)}
+.env .front{position:absolute;inset:0;border-radius:12px;
+  background:linear-gradient(160deg,#c14e78 48%,#a63d63 52%);
+  clip-path:polygon(0 32%,50% 74%,100% 32%,100% 100%,0 100%)}
+.env .flap{position:absolute;inset:0;border-radius:12px;transform-origin:top;
+  background:linear-gradient(200deg,#d95f8c,#b84668);
+  clip-path:polygon(0 0,100% 0,50% 52%);transition:transform .7s cubic-bezier(.6,.05,.4,1);z-index:3}
+.seal{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:4;
+  width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;
+  background:radial-gradient(circle at 34% 30%,#ffd28a,#c8964e 70%);
+  box-shadow:0 6px 18px rgba(0,0,0,.4);transition:opacity .4s,transform .4s;
+  animation:sealpulse 2.4s ease-in-out infinite}
+@keyframes sealpulse{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 0 rgba(238,201,138,.45)}
+  55%{box-shadow:0 6px 18px rgba(0,0,0,.4),0 0 0 18px rgba(238,201,138,0)}}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.open .seal{opacity:0;transform:translate(-50%,-50%) scale(.4)}
+.env.open .paper{transform:translateY(-64%)}
+.tap{margin-top:26px;color:#d9a6c2;font-size:.98rem;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+.card{
+  position:fixed;left:50%;top:50%;transform:translate(-50%,-42%) scale(.9);opacity:0;z-index:5;
+  pointer-events:none;
+  width:min(92vw,520px);max-height:82dvh;overflow:auto;background:linear-gradient(#fff8f1,#f9ecdd);
+  color:#4a2436;border-radius:20px;padding:38px 30px;box-shadow:0 30px 80px rgba(0,0,0,.6);
+  transition:opacity .7s,transform .7s;text-align:left;
+}
+.card.show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+.card .to{font-family:'Great Vibes',cursive;font-size:2.1rem;color:#b84668;margin-bottom:14px}
+.card .body{font-family:'Cormorant Garamond',serif;font-size:1.32rem;line-height:1.68;white-space:pre-line;min-height:120px}
+.card .caret{display:inline-block;width:2px;height:1.1em;background:#b84668;vertical-align:-0.15em;
+  animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.card .from{margin-top:20px;font-family:'Great Vibes',cursive;font-size:1.9rem;color:#b84668;text-align:right}
+.burst{position:fixed;left:50%;top:50%;z-index:4;pointer-events:none;font-size:1.3rem}
+.burst i{position:absolute;font-style:normal;animation:fly 1.5s ease-out forwards}
+@keyframes fly{from{transform:translate(0,0) scale(.6);opacity:1}
+  to{transform:translate(var(--tx),var(--ty)) scale(1.35);opacity:0}}
+</style>
+</head>
+<body>
+
+<div id="intro">
+  <div class="pre">Psst… {{ p.recipient }}</div>
+  <h1>{{ p.sender }} left you something</h1>
+</div>
+
+<div class="env" id="env" role="button" aria-label="Open the envelope">
+  <div class="back"></div>
+  <div class="paper"></div>
+  <div class="front"></div>
+  <div class="flap"></div>
+  <div class="seal">💝</div>
+</div>
+<p class="tap" id="tap">Tap the seal to open</p>
+
+<div class="card" id="card">
+  <div class="to">Dear {{ p.recipient }},</div>
+  <div class="body"><span id="typed"></span><span class="caret" id="caret"></span></div>
+  <div class="from">— {{ p.sender }} 💘</div>
+</div>
+
+{% include 'viewers/_chrome.html' %}
+<script>
+const MSG = {{ c.message|tojson }};
+const env = document.getElementById('env');
+let opened = false;
+
+env.addEventListener('click', () => {
+  if (opened) return;
+  opened = true;
+  env.classList.add('open');
+  document.getElementById('tap').style.opacity = 0;
+  heartBurst();
+  setTimeout(() => {
+    env.style.transition = 'opacity .5s'; env.style.opacity = 0;
+    document.getElementById('intro').style.opacity = 0;
+    document.getElementById('card').classList.add('show');
+    typewrite();
+  }, 1350);
+});
+
+function heartBurst() {
+  const b = document.createElement('div');
+  b.className = 'burst';
+  const g = ['💗','💞','💘','🩷','✨','💝'];
+  for (let i = 0; i < 22; i++) {
+    const s = document.createElement('i');
+    s.textContent = g[Math.random() * g.length | 0];
+    const a = Math.random() * Math.PI * 2, r = 90 + Math.random() * 150;
+    s.style.setProperty('--tx', Math.cos(a) * r + 'px');
+    s.style.setProperty('--ty', Math.sin(a) * r + 'px');
+    s.style.animationDelay = Math.random() * .18 + 's';
+    b.appendChild(s);
+  }
+  document.body.appendChild(b);
+  setTimeout(() => b.remove(), 2200);
+}
+
+function typewrite() {
+  const out = document.getElementById('typed');
+  let i = 0;
+  (function step() {
+    if (i <= MSG.length) {
+      out.textContent = MSG.slice(0, i++);
+      setTimeout(step, MSG[i - 1] === '\n' ? 220 : 26);
+    } else {
+      document.getElementById('caret').style.display = 'none';
+      window.confettiBurst(2800);
+    }
+  })();
+}
+</script>
+</body>
+</html>

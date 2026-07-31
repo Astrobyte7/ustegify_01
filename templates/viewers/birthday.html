@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🎂 Happy Birthday {{ p.recipient }}!</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Great+Vibes&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  min-height:100dvh;overflow-x:hidden;font-family:'Outfit',sans-serif;color:#fbeaf1;
+  background:#34133d;
+  background-image:radial-gradient(800px 520px at 50% -10%,rgba(255,138,117,.18),transparent 60%),
+                   radial-gradient(600px 420px at 10% 100%,rgba(200,107,255,.12),transparent 60%);
+  display:flex;flex-direction:column;align-items:center;padding:64px 18px 110px;text-align:center;
+}
+.balloon{position:fixed;bottom:-160px;width:56px;height:70px;border-radius:50% 50% 48% 48%;
+  opacity:.85;animation:rise linear infinite;z-index:1}
+.balloon::after{content:'';position:absolute;left:50%;top:100%;width:1.5px;height:56px;
+  background:rgba(255,255,255,.35);transform:translateX(-50%)}
+@keyframes rise{0%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-56vh) rotate(4deg)}
+  100%{transform:translateY(-118vh) rotate(-3deg)}}
+.pre{font-size:.82rem;letter-spacing:.26em;text-transform:uppercase;color:#d9a6c2;animation:fadein 1s both}
+h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(3rem,11vw,5.2rem);line-height:1.1;
+  margin:8px 0 4px;color:#ffd9a3;text-shadow:0 4px 30px rgba(255,138,117,.45);animation:fadein 1s .2s both}
+.hbd{font-family:'Cormorant Garamond',serif;font-size:clamp(1.3rem,4vw,1.7rem);color:#ffa3c0;
+  letter-spacing:.14em;text-transform:uppercase;animation:fadein 1s .35s both}
+.hint{color:#d9a6c2;margin:26px 0 8px;font-size:1rem;animation:fadein 1s .6s both}
+@keyframes fadein{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* cake */
+.cake{position:relative;width:min(80vw,300px);margin:34px auto 0;z-index:2;animation:fadein 1s .5s both}
+.candles{display:flex;justify-content:center;gap:15px;align-items:flex-end;flex-wrap:wrap;
+  min-height:64px;width:64%;margin:0 auto -3px;position:relative;z-index:2}
+.candle{width:10px;height:46px;border-radius:5px;position:relative;cursor:pointer;flex:0 0 auto;
+  background:repeating-linear-gradient(45deg,#ffd9e5 0 6px,#ff8fb3 6px 12px);
+  box-shadow:0 2px 5px rgba(0,0,0,.28)}
+.flame{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);width:14px;height:22px;
+  margin-bottom:1px;
+  background:radial-gradient(circle at 50% 78%,#fff7d6 0 26%,#ffd166 48%,#ff8a3c 78%,transparent 82%);
+  border-radius:50% 50% 46% 46%/62% 62% 38% 38%;transform-origin:50% 100%;
+  animation:flick .32s ease-in-out infinite alternate;filter:drop-shadow(0 0 10px rgba(255,190,90,.9))}
+@keyframes flick{from{transform:translateX(-50%) scale(1) rotate(-3deg)}to{transform:translateX(-50%) scale(1.12) rotate(3deg)}}
+.flame.out{animation:puff .5s forwards}
+@keyframes puff{to{transform:translateX(-50%) scale(2.2);opacity:0}}
+.smoke{position:absolute;left:50%;bottom:100%;width:8px;height:8px;border-radius:50%;
+  background:rgba(220,220,220,.5);opacity:0;animation:smokeup 1.3s ease-out forwards}
+@keyframes smokeup{0%{opacity:.7;transform:translate(-50%,0) scale(.6)}
+  100%{opacity:0;transform:translate(-50%,-46px) scale(2)}}
+.layer{border-radius:14px;margin:0 auto;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.l1{width:62%;height:52px;background:linear-gradient(#ff8fb3,#e56a92)}
+.l2{width:80%;height:56px;background:linear-gradient(#c86bff,#9a4fd6);margin-top:-6px}
+.l3{width:100%;height:62px;background:linear-gradient(#ff8a75,#e0674f);margin-top:-6px}
+.drip{position:absolute;top:-2px;left:0;right:0;height:18px;
+  background:radial-gradient(circle at 10% 0,#fff3f7 12px,transparent 13px),
+             radial-gradient(circle at 32% 0,#fff3f7 9px,transparent 10px),
+             radial-gradient(circle at 55% 0,#fff3f7 13px,transparent 14px),
+             radial-gradient(circle at 78% 0,#fff3f7 9px,transparent 10px),
+             radial-gradient(circle at 95% 0,#fff3f7 11px,transparent 12px)}
+.plate{width:118%;height:16px;background:linear-gradient(#f5e5ee,#c8a8bc);border-radius:50%;
+  margin:-4px auto 0;margin-left:-9%}
+
+/* message */
+.msg{max-width:560px;margin:44px auto 0;background:rgba(43,18,48,.75);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,163,192,.22);border-radius:24px;padding:34px 28px;
+  box-shadow:0 24px 60px rgba(0,0,0,.45);opacity:0;transform:translateY(26px) scale(.96);
+  transition:opacity .8s,transform .8s;z-index:2}
+.msg.show{opacity:1;transform:none}
+.badge{display:inline-block;padding:7px 18px;border-radius:999px;font-weight:700;font-size:.88rem;
+  background:linear-gradient(110deg,#f5daa1,#c8964e);color:#3d2205;margin-bottom:18px}
+.body{font-family:'Cormorant Garamond',serif;font-size:1.35rem;line-height:1.65;white-space:pre-line;text-align:left}
+.from{margin-top:22px;font-family:'Great Vibes',cursive;font-size:1.9rem;color:#ffa3c0;text-align:right}
+</style>
+</head>
+<body>
+
+<span class="pre">It's your day,</span>
+<h1>{{ p.recipient }}</h1>
+<div class="hbd">✦ Happy Birthday ✦</div>
+<p class="hint" id="hint">Tap the flames to blow out the candles 🌬️</p>
+
+<div class="cake">
+  <div class="candles" id="candles"></div>
+  <div class="layer l1"><div class="drip"></div></div>
+  <div class="layer l2"><div class="drip"></div></div>
+  <div class="layer l3"><div class="drip"></div></div>
+  <div class="plate"></div>
+</div>
+
+<section class="msg" id="msg">
+  {% if c.age %}<div class="badge">🎈 Level {{ c.age }} unlocked</div>{% endif %}
+  <p class="body">{{ c.message }}</p>
+  <p class="from">— {{ p.sender }}</p>
+</section>
+
+{% include 'viewers/_chrome.html' %}
+<script>
+/* balloons */
+const hues = ['#ff5c8d','#eec98a','#c86bff','#5dd6a2','#6b7bff','#ff8a75'];
+for (let i = 0; i < 6; i++) {
+  const b = document.createElement('div');
+  b.className = 'balloon';
+  b.style.left = (6 + i * 15 + Math.random() * 6) + '%';
+  b.style.background = `radial-gradient(circle at 32% 28%, #ffffff55, transparent 46%), ${hues[i]}`;
+  b.style.animationDuration = (11 + Math.random() * 7) + 's';
+  b.style.animationDelay = (Math.random() * 6) + 's';
+  document.body.appendChild(b);
+}
+
+/* candles: count follows their age (3–7 shown) */
+const AGE = parseInt({{ (c.age or '')|tojson }}, 10);
+const N = isNaN(AGE) ? 5 : Math.max(3, Math.min(AGE, 7));
+const wrap = document.getElementById('candles');
+let lit = N;
+for (let i = 0; i < N; i++) {
+  const cd = document.createElement('div');
+  cd.className = 'candle';
+  cd.innerHTML = '<div class="flame"></div>';
+  cd.addEventListener('click', () => {
+    const f = cd.querySelector('.flame');
+    if (!f || f.classList.contains('out')) return;
+    f.classList.add('out');
+    const s = document.createElement('div');
+    s.className = 'smoke';
+    cd.appendChild(s);
+    if (--lit === 0) celebrate();
+  });
+  wrap.appendChild(cd);
+}
+
+function celebrate() {
+  document.getElementById('hint').textContent = 'You made a wish… ✨';
+  setTimeout(() => {
+    window.confettiBurst(3600);
+    document.getElementById('msg').classList.add('show');
+    setTimeout(() => document.getElementById('msg')
+      .scrollIntoView({ behavior: 'smooth', block: 'center' }), 500);
+  }, 550);
+}
+</script>
+</body>
+</html>

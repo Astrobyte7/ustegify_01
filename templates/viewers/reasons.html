@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🌟 Reasons I love you, {{ p.recipient }}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌟</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Great+Vibes&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+  font-family:'Outfit',sans-serif;color:#f4ebff;text-align:center;
+  padding:56px 16px 110px;background:#271444;
+  background-image:radial-gradient(720px 500px at 50% -8%,rgba(123,63,191,.28),transparent 62%),
+                   radial-gradient(520px 400px at 8% 100%,rgba(238,201,138,.1),transparent 60%);
+}
+.pre{font-size:.8rem;letter-spacing:.28em;text-transform:uppercase;color:#a98fc9}
+h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(2.4rem,9vw,3.6rem);
+  color:#e3c8ff;margin:8px 0 2px;text-shadow:0 4px 30px rgba(123,63,191,.5)}
+.sub{color:#a98fc9;font-size:.95rem}
+.prog{margin:20px 0 26px;display:inline-block;padding:8px 20px;border-radius:999px;
+  border:1px solid rgba(238,201,138,.35);color:#eec98a;font-size:.88rem;background:rgba(238,201,138,.07)}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;width:min(94vw,640px)}
+.cardw{perspective:900px;height:170px;cursor:pointer;opacity:0;transform:translateY(20px);
+  animation:enter .6s forwards}
+@keyframes enter{to{opacity:1;transform:none}}
+.in{position:relative;width:100%;height:100%;transform-style:preserve-3d;
+  transition:transform .7s cubic-bezier(.3,.9,.35,1.1)}
+.cardw.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:14px;gap:8px}
+.back{background:linear-gradient(150deg,#2b1548,#1c0e33);border:1px solid rgba(238,201,138,.35);
+  box-shadow:0 12px 34px rgba(0,0,0,.45), inset 0 0 40px rgba(238,201,138,.06)}
+.back .num{font-family:'Cormorant Garamond',serif;font-size:2.4rem;color:#eec98a}
+.back .dec{font-size:.85rem;color:#8a6bb0;letter-spacing:.3em}
+.cardw:not(.flip):hover .in{transform:rotateY(14deg)}
+.front{transform:rotateY(180deg);background:linear-gradient(150deg,#f6ecff,#e8d5f8);
+  color:#3a2352;border:1px solid rgba(123,63,191,.3);overflow:auto}
+.front p{font-family:'Cormorant Garamond',serif;font-size:1.02rem;line-height:1.42;font-style:italic}
+.front .tick{font-size:1rem}
+
+.final{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;
+  background:rgba(12,5,24,.9);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .8s}
+.final.show{opacity:1;pointer-events:auto}
+.fcard{width:min(92vw,540px);max-height:84dvh;overflow:auto;background:rgba(36,18,64,.96);
+  border:1px solid rgba(238,201,138,.35);border-radius:26px;padding:42px 30px;
+  box-shadow:0 30px 90px rgba(0,0,0,.7);transform:translateY(26px) scale(.94);transition:transform .8s}
+.final.show .fcard{transform:none}
+.fcard .big{font-size:2.6rem}
+.fcard h2{font-family:'Great Vibes',cursive;font-weight:400;font-size:2.3rem;color:#e3c8ff;margin:8px 0 16px}
+.fbody{font-family:'Cormorant Garamond',serif;font-size:1.35rem;line-height:1.66;white-space:pre-line;text-align:left}
+.ffrom{margin-top:20px;font-family:'Great Vibes',cursive;font-size:1.9rem;color:#ffb6cc;text-align:right}
+.fclose{margin-top:22px;background:none;border:1px solid rgba(238,201,138,.4);color:#eec98a;
+  padding:9px 20px;border-radius:999px;font-family:'Outfit',sans-serif;cursor:pointer;font-size:.88rem}
+</style>
+</head>
+<body>
+
+<div class="pre">A little treasure hunt, {{ p.recipient }}</div>
+<h1>Reasons I love you</h1>
+<p class="sub">{{ p.sender }} wrote one on the back of every card. Tap to flip them all.</p>
+<div class="prog" id="prog"></div>
+
+<div class="deck" id="deck"></div>
+
+<div class="final" id="final">
+  <div class="fcard">
+    <div class="big">💛</div>
+    <h2>…and one more thing</h2>
+    <p class="fbody">{{ c.message }}</p>
+    <p class="ffrom">— {{ p.sender }}</p>
+    <button class="fclose" id="fclose">Read them again ↺</button>
+  </div>
+</div>
+
+{% include 'viewers/_chrome.html' %}
+<script>
+const REASONS = {{ c.reasons|tojson }}.split('\n').map(s => s.trim()).filter(Boolean);
+const deck = document.getElementById('deck');
+let flipped = 0;
+
+function prog() {
+  document.getElementById('prog').textContent =
+    flipped >= REASONS.length ? 'All ' + REASONS.length + ' discovered ✨'
+    : flipped + ' of ' + REASONS.length + ' discovered';
+}
+prog();
+
+REASONS.forEach((r, i) => {
+  const w = document.createElement('div');
+  w.className = 'cardw';
+  w.style.animationDelay = (.15 + i * .09) + 's';
+  w.innerHTML =
+    '<div class="in">' +
+      '<div class="face back"><div class="num">' + (i + 1) + '</div><div class="dec">✦ ✦ ✦</div></div>' +
+      '<div class="face front"><span class="tick">💜</span><p></p></div>' +
+    '</div>';
+  w.querySelector('.front p').textContent = r;
+  w.addEventListener('click', () => {
+    if (w.classList.contains('flip')) return;
+    w.classList.add('flip');
+    flipped++; prog();
+    if (flipped === REASONS.length)
+      setTimeout(() => { window.confettiBurst(3600); document.getElementById('final').classList.add('show'); }, 800);
+  });
+  deck.appendChild(w);
+});
+
+document.getElementById('fclose').addEventListener('click', () =>
+  document.getElementById('final').classList.remove('show'));
+</script>
+</body>
+</html>

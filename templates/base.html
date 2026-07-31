@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ brand }} — a love page only they can unlock{% endblock %}</title>
+<meta name="description" content="Create a personal surprise website for your partner — birthday, anniversary or just because — locked with a secret 6-digit code only you two share.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💝</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#37142b">
+<meta property="og:site_name" content="{{ brand }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{% block og_title %}{{ brand }} — a love page only they can unlock{% endblock %}">
+<meta property="og:description" content="{% block og_desc %}Create a personal, interactive surprise page for someone you love — locked with a secret 6-digit code only you two share.{% endblock %}">
+<meta property="og:url" content="{{ request.url }}">
+<meta property="og:image" content="{{ url_for('static', filename='demo/couple.jpg', _external=True) }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{{ request.base_url }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body>
+<nav>
+  <div class="wrap nav-in">
+    <a class="brand" href="{{ url_for('index') }}"><span class="lock">🔒</span>{{ brand }}</a>
+    <div class="nav-links">
+      <a class="hideable" href="{{ url_for('index') }}#templates">Templates</a>
+      <a class="hideable" href="{{ url_for('index') }}#how">How it works</a>
+      {% if not account_paid %}<a class="hideable" href="{{ url_for('index') }}#pricing">Pricing</a>{% endif %}
+      {% if user %}
+        <a href="{{ url_for('dashboard') }}">My pages</a>
+        {% if is_admin %}<a class="hideable" href="{{ url_for('admin') }}">Admin</a>{% endif %}
+        <a class="hideable" href="{{ url_for('logout') }}">Log out</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">Log in</a>
+      {% endif %}
+      <a class="btn primary" style="padding:9px 18px;font-size:.9rem" href="{{ url_for('choose') }}">Create yours</a>
+    </div>
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flashes">
+    {% for cat, m in messages %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+  </div>
+  <script>setTimeout(()=>document.querySelectorAll('.flash').forEach(f=>{f.style.transition='opacity .5s';f.style.opacity=0;setTimeout(()=>f.remove(),500)}),4200)</script>
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+<footer>
+  <div class="wrap foot-in">
+    <span>💝 {{ brand }} — made for people madly in love. © {{ 2026 }} {{ legal_name }}</span>
+    <span>{% if not account_paid %}One page · ₹{{ price }} · {% endif %}PIN protected · No app needed</span>
+  </div>
+  <div class="wrap foot-legal">
+    <a href="{{ url_for('terms') }}">Terms &amp; Conditions</a>
+    <a href="{{ url_for('privacy') }}">Privacy Policy</a>
+    <a href="{{ url_for('refund') }}">Refunds &amp; Cancellation</a>
+    <a href="{{ url_for('contact') }}">Contact us</a>
+  </div>
+</footer>
+</body>
+</html>

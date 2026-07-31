@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block content %}
+
+<header class="hero">
+  <div class="heartsbg" id="heartsbg"></div>
+  <div class="wrap hero-in">
+    <div>
+      <span class="eyebrow">💝 For couples who go the extra mile</span>
+      <h1>A love page only <em>they</em> can unlock.</h1>
+      <p class="sub">Create a personal surprise website for your girlfriend or boyfriend —
+        for a birthday, an anniversary, or just because — sealed behind a secret
+        <strong>6-digit code</strong> that only the two of you share.</p>
+      <div class="hero-ctas">
+        <a class="btn primary big" href="{{ url_for('choose') }}">Create your page{% if not account_paid %} — ₹{{ price }}{% endif %}</a>
+        <a class="btn ghost big" href="#templates">See live demos ↓</a>
+      </div>
+      <div class="trust">
+        <span>🔐 PIN protected</span>
+        <span>📱 No app needed</span>
+        <span>⚡ Ready in 5 minutes</span>
+        <span>💬 Share on WhatsApp</span>
+      </div>
+    </div>
+
+    <div class="hero-phone">
+      <div class="phone"><div class="phone-screen">
+        <div class="phone-lock">💝</div>
+        <div class="phone-for script">For Priya</div>
+        <div class="phone-hint">Enter your secret code</div>
+        <div class="pin-dots" id="pindots">
+          <b></b><b></b><b></b><b></b><b></b><b></b>
+        </div>
+        <div class="phone-note">only she has the key 🔑</div>
+      </div></div>
+    </div>
+  </div>
+</header>
+
+<div class="band">
+  <div class="wrap band-in">
+    <span>🎂 Birthdays</span><span>💞 Anniversaries</span><span>💌 “Just because”</span>
+    <span>🧩 Puzzles &amp; games</span><span>🖋️ Love letters</span><span>✨ And more</span>
+  </div>
+</div>
+
+<section id="templates">
+  <div class="wrap">
+    <span class="eyebrow">The collection</span>
+    <h2>{{ TEMPLATES|length }} ways to say it</h2>
+    <p class="sub">Every template is a tiny interactive experience — animations, games,
+      reveals and little rituals — personalised with your names, your words and your photos.
+      Tap any live demo to feel it exactly the way your partner will.</p>
+
+    <div class="chips" id="tchips">
+      <button class="chip on" data-f="all">✦ All {{ TEMPLATES|length }}</button>
+      {% for ck, cinfo in CATEGORIES.items() %}
+      <button class="chip" data-f="{{ ck }}">{{ cinfo[0] }} {{ cinfo[1] }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="tgrid" id="tgrid">
+      {% for key, t in TEMPLATES.items() %}
+      <article class="tcard" data-cat="{{ t.cat }}">
+        <div class="thumb" style="background:{{ t.thumb }}">{{ t.emoji }}
+          {% if t.get('new') %}<span class="newtag">NEW</span>{% endif %}
+        </div>
+        <div class="tbody">
+          <h3>{{ t.name }}</h3>
+          <p>{{ t.tagline }}</p>
+          <div class="tlinks">
+            <a class="btn ghost" href="{{ url_for('demo', tkey=key) }}">▶ Live demo</a>
+            <a class="btn primary" href="{{ url_for('create', tkey=key) }}">Use this</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+<script>
+document.getElementById('tchips').addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  document.querySelectorAll('#tchips .chip').forEach(c => c.classList.toggle('on', c === chip));
+  const f = chip.dataset.f;
+  document.querySelectorAll('#tgrid .tcard').forEach(card => {
+    const show = f === 'all' || card.dataset.cat === f;
+    card.classList.toggle('hidecard', !show);
+    if (show) { card.classList.remove('popin'); void card.offsetWidth; card.classList.add('popin'); }
+  });
+});
+</script>
+
+<section id="how" style="background:rgba(36,16,33,.35);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <span class="eyebrow">How it works</span>
+    <h2>From idea to “aww” in four steps</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><h3>Sign up &amp; activate</h3>
+        <p>{% if account_paid %}Your account is active — jump straight into the builder whenever inspiration strikes.{% else %}Create your account and unlock the builder with a one-time ₹{{ price }} payment (UPI, card or netbanking).{% endif %}</p></div>
+      <div class="step"><b>2</b><h3>Pick &amp; personalise</h3>
+        <p>Choose a template, add your names, your message, your photo — and set your secret 6-digit code.</p></div>
+      <div class="step"><b>3</b><h3>Publish instantly</h3>
+        <p>Your page goes live the moment you save it — on its own private, PIN-locked link. Make as many as you like.</p></div>
+      <div class="step"><b>4</b><h3>Share the secret</h3>
+        <p>Send the link on WhatsApp… then the code as a second message. Watch the suspense work its magic.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="eyebrow">Why {{ brand }}</span>
+    <h2>{% if account_paid %}Little effort. Big moment.{% else %}Small price. Big moment.{% endif %}</h2>
+    <div class="feats">
+      <div class="feat"><div class="ic">🔐</div><h3>Truly private</h3>
+        <p>The page is locked with your 6-digit code. Even someone with the link sees nothing without it.</p></div>
+      <div class="feat"><div class="ic">💍</div><h3>A keepsake, not a story</h3>
+        <p>Instagram stories vanish in 24 hours. This link stays alive — revisit it on every anniversary.</p></div>
+      <div class="feat"><div class="ic">🎮</div><h3>Interactive, not static</h3>
+        <p>Candles to blow out, seals to break, puzzles to solve — your partner earns the message.</p></div>
+      <div class="feat"><div class="ic">✏️</div><h3>Free edits forever</h3>
+        <p>Fixed a typo? Want to add a line next year? Edit your page any time at no extra cost.</p></div>
+    </div>
+  </div>
+</section>
+
+{% if not account_paid %}
+<section id="pricing" style="background:rgba(36,16,33,.35);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap center">
+    <span class="eyebrow">Pricing</span>
+    <h2>Cheaper than a bouquet.<br>Remembered far longer.</h2>
+    <div class="price-card"><div class="price-in">
+      <div class="tag">Launch offer</div>
+      <div class="price-big"><small>₹</small>{{ price }}</div>
+      <div class="price-was">₹{{ mrp }} · one-time, per page</div>
+      <ul class="price-list">
+        <li>Any template from the collection</li>
+        <li>Your own private link + 6-digit secret code</li>
+        <li>Live instantly after payment — pay via UPI, cards or netbanking</li>
+        <li>Unlimited edits, even after publishing</li>
+        <li>Works on every phone — no app to install</li>
+      </ul>
+      <a class="btn gold big" style="width:100%" href="{{ url_for('choose') }}">Start creating →</a>
+    </div></div>
+  </div>
+</section>
+{% endif %}
+
+<section>
+  <div class="wrap">
+    <span class="eyebrow">Love notes about our love notes</span>
+    <h2>They said yes to the page</h2>
+    <div class="quotes">
+      <div class="quote"><div class="stars">★★★★★</div>
+        <p>“She had to solve a puzzle of our first trip together to read my message. She cried. I win boyfriend of the year.”</p>
+        <div class="who">— Arjun, Mumbai</div></div>
+      <div class="quote"><div class="stars">★★★★★</div>
+        <p>“I sent him the link at 11:58 PM and the code exactly at midnight on his birthday. The suspense nearly killed him.”</p>
+        <div class="who">— Sneha, Bengaluru</div></div>
+      <div class="quote"><div class="stars">★★★★★</div>
+        <p>“We're long-distance. This felt more personal than anything I could have couriered. The PIN made it *ours*.”</p>
+        <div class="who">— Kabir, Pune</div></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2 class="center">Questions, answered</h2>
+    <div class="faq">
+      <details><summary>What exactly does my partner receive?</summary>
+        <p>A private link (like {{ request.host_url }}p/priya-a1b2). Opening it shows a beautiful lock screen asking for the 6-digit code you set. The right code unlocks the full animated experience you created.</p></details>
+      {% if not account_paid %}
+      <details><summary>How do I pay?</summary>
+        <p>Checkout is powered by Razorpay — pay with any UPI app (GPay, PhonePe, Paytm), debit/credit cards, netbanking or wallets. It's a single one-time activation of ₹{{ price }}, and then every page you create is included.</p></details>
+      <details><summary>Can I see it first?</summary>
+        <p>Yes — every template has a free live demo you can play with right now, before creating an account.</p></details>
+      {% endif %}
+      <details><summary>How long does the page stay live?</summary>
+        <p>For {{ account_ttl_days }} days from your activation, and you can extend any time from your dashboard. Edit or delete your pages whenever you like.</p></details>
+      <details><summary>What if I forget the PIN?</summary>
+        <p>Your dashboard always shows the link and PIN for every page you've created, with one-tap copy and WhatsApp share.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="center" style="padding-top:20px">
+  <div class="wrap">
+    <h2 style="font-size:clamp(2rem,4.5vw,3rem)">Someone's about to feel <em class="script" style="font-size:1.2em;color:var(--blush)">very</em> loved.</h2>
+    <p class="sub" style="margin:14px auto 30px">It takes five minutes. They'll remember it for years.</p>
+    <a class="btn primary big" href="{{ url_for('choose') }}">Create your love page{% if not account_paid %} — ₹{{ price }}{% endif %}</a>
+  </div>
+</section>
+
+<script>
+/* PIN dots demo loop on the phone mockup */
+(() => {
+  const dots = document.querySelectorAll('#pindots b');
+  let i = 0;
+  setInterval(() => {
+    if (i < 6) { dots[i].classList.add('on'); i++; }
+    else {
+      const lock = document.querySelector('.phone-lock');
+      lock.textContent = '💖'; lock.style.background = 'rgba(238,201,138,.16)';
+      setTimeout(() => {
+        dots.forEach(d => d.classList.remove('on'));
+        lock.textContent = '💝'; lock.style.background = 'rgba(255,92,141,.12)';
+        i = 0;
+      }, 1100);
+    }
+  }, 480);
+})();
+/* floating hearts */
+(() => {
+  const bg = document.getElementById('heartsbg');
+  const glyphs = ['💗','💞','💘','🩷','💝'];
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  setInterval(() => {
+    if (bg.children.length > 14) return;
+    const h = document.createElement('i');
+    h.textContent = glyphs[Math.random()*glyphs.length|0];
+    h.style.left = Math.random()*100 + '%';
+    h.style.fontSize = (14 + Math.random()*20) + 'px';
+    h.style.animationDuration = (7 + Math.random()*6) + 's';
+    bg.appendChild(h);
+    setTimeout(() => h.remove(), 14000);
+  }, 900);
+})();
+</script>
+{% endblock %}

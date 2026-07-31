@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🫶 Happy Friendship Day, {{ p.recipient }}!</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫶</text></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--sun:#ffcf5c;--teal:#4fc9ad;--sky:#6db6ff;--grape:#b57bff;--ink:#3f5a63;--ink2:#6a8791}
+body{
+  min-height:100dvh;overflow-x:hidden;font-family:'Fredoka',sans-serif;color:var(--ink);text-align:center;
+  padding:calc(38px + env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;align-items:center;
+  background:linear-gradient(168deg,#fff6d9 0%,#d9f5ee 50%,#dcecff 100%);position:relative;
+}
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sky i{position:absolute;font-style:normal;opacity:.5;animation:bobf ease-in-out infinite}
+@keyframes bobf{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(6deg)}}
+.wrap{position:relative;z-index:2;width:100%;max-width:560px;margin:auto}
+.eyebrow{font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+h1{font-family:'Baloo 2',cursive;font-weight:800;line-height:1.02;font-size:clamp(2rem,8vw,3.1rem);margin:6px 0 4px;
+  background:linear-gradient(120deg,var(--teal),var(--sky) 55%,var(--grape));
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(255,255,255,.6))}
+.tag{color:var(--ink2);font-size:1rem;font-weight:500;margin-bottom:12px}
+
+.stage{position:relative;height:210px;margin:8px auto 4px;width:100%;max-width:420px}
+.hand{position:absolute;top:54px;font-size:6rem;line-height:1;filter:drop-shadow(0 10px 16px rgba(80,110,120,.28));
+  transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+.left{left:2%;transform:translateX(-30%) rotate(12deg)}
+.right{right:2%;transform:scaleX(-1) translateX(-30%) rotate(12deg)}
+.stage.clap .left{transform:translateX(76%) rotate(-4deg)}
+.stage.clap .right{transform:scaleX(-1) translateX(76%) rotate(-4deg)}
+.burst{position:absolute;left:50%;top:96px;transform:translate(-50%,-50%);font-family:'Baloo 2',cursive;
+  font-weight:800;font-size:2.4rem;color:var(--sun);opacity:0;text-shadow:0 3px 0 #fff}
+.stage.clap .burst{animation:pop .5s .12s both}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}40%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}
+  100%{opacity:0;transform:translate(-50%,-140%) scale(1)}}
+.cta{margin:2px auto 0;font-family:'Baloo 2',cursive;font-weight:700;font-size:1.1rem;border:none;cursor:pointer;
+  padding:15px 30px;border-radius:999px;color:#fff;box-shadow:0 10px 22px rgba(79,201,173,.4);
+  background:linear-gradient(120deg,var(--teal),#37b58c);transition:transform .12s}
+.cta:active{transform:scale(.94)}
+.hint{color:var(--ink2);font-size:.92rem;font-weight:500;margin-top:8px}
+
+.overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;
+  background:rgba(233,247,244,.78);backdrop-filter:blur(7px);opacity:0;pointer-events:none;transition:opacity .6s}
+.overlay.show{opacity:1;pointer-events:auto}
+.card{width:min(92vw,480px);background:#fff;border-radius:26px;padding:34px 28px 30px;
+  box-shadow:0 30px 70px rgba(80,120,130,.32);border:3px solid #d7f0ea;
+  transform:translateY(24px) scale(.94);transition:transform .6s;max-height:86dvh;overflow:auto}
+.overlay.show .card{transform:none}
+.card .big{font-size:2.6rem}
+.badge{display:inline-block;margin:6px 0 4px;padding:6px 18px;border-radius:999px;font-weight:700;
+  font-family:'Baloo 2',cursive;color:#fff;background:linear-gradient(120deg,var(--teal),var(--sky))}
+.card h2{font-family:'Baloo 2',cursive;font-weight:800;font-size:1.8rem;color:#2fa98c;margin:8px 0 14px}
+.card .body{font-size:1.1rem;line-height:1.66;white-space:pre-line;text-align:left;color:#42565c;font-weight:400}
+.card .memory{margin-top:16px;padding:12px 16px;border-radius:14px;background:#fff6db;color:#8a6a1f;font-weight:500;font-size:1rem}
+.card .from{margin-top:16px;font-family:'Baloo 2',cursive;font-weight:700;color:var(--grape);text-align:right;font-size:1.2rem}
+.again{margin-top:18px;background:linear-gradient(120deg,var(--teal),#37b58c);color:#fff;border:none;
+  padding:12px 26px;border-radius:999px;font-family:'Baloo 2',cursive;font-weight:700;cursor:pointer;font-size:1rem}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="sky" id="sky"></div>
+
+<div class="wrap">
+  <div class="eyebrow">{{ p.sender }} sent you a high-five 🙌</div>
+  <h1>Happy Friendship<br>Day, {{ p.recipient }}!</h1>
+  <p class="tag">Some friends are family you got to choose. Meet me halfway 👇</p>
+
+  <div class="stage" id="stage">
+    <div class="hand left">🖐️</div>
+    <div class="hand right">🖐️</div>
+    <div class="burst">SLAP! 🎉</div>
+  </div>
+
+  <button class="cta" id="hi">🙌 High-five back!</button>
+  <p class="hint" id="hint">Tap to clap it out with {{ p.sender }}</p>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="big">🫶✨</div>
+    {% if c.years %}<div class="badge">{{ c.years }} years strong 💪</div>{% endif %}
+    <h2>To my favourite human</h2>
+    <p class="body">{{ c.message }}</p>
+    {% if c.memory %}<div class="memory">📸 {{ c.memory }}</div>{% endif %}
+    <p class="from">— {{ p.sender }}</p>
+    <button class="again" id="again">High-five again 🔁</button>
+  </div>
+</div>
+
+{% include 'viewers/_chrome.html' %}
+<script>
+(function(){
+  const sky = document.getElementById('sky');
+  const g = ['🫶','💛','🤝','✨','🧡','😎'];
+  for(let i=0;i<20;i++){
+    const d=document.createElement('i');
+    d.textContent=g[i%g.length];
+    d.style.left=Math.random()*100+'%';
+    d.style.top=Math.random()*100+'%';
+    d.style.fontSize=(14+Math.random()*20)+'px';
+    d.style.animationDuration=(3+Math.random()*3)+'s';
+    d.style.animationDelay=(-Math.random()*3)+'s';
+    sky.appendChild(d);
+  }
+})();
+
+function buzz(x){ try{navigator.vibrate&&navigator.vibrate(x)}catch(e){} }
+const stage=document.getElementById('stage');
+const hi=document.getElementById('hi');
+let done=false;
+
+function highfive(){
+  if(done) return; done=true;
+  stage.classList.add('clap');
+  buzz([12,30,20]);
+  document.getElementById('hint').textContent = 'Nailed it. 💥';
+  hi.style.display='none';
+  /* little shake */
+  document.body.animate(
+    [{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],
+    {duration:220});
+  setTimeout(()=>{ window.confettiBurst && window.confettiBurst(3600); }, 180);
+  setTimeout(()=>{ document.getElementById('overlay').classList.add('show'); }, 900);
+}
+hi.addEventListener('click', highfive);
+stage.addEventListener('click', highfive);
+
+document.getElementById('again').addEventListener('click', ()=>{
+  document.getElementById('overlay').classList.remove('show');
+  stage.classList.remove('clap');
+  done=false; hi.style.display='';
+  document.getElementById('hint').textContent = 'Tap to clap it out with {{ p.sender }}';
+});
+</script>
+</body>
+</html>

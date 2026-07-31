@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>💝 A surprise for {{ p.recipient }}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💝</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Great+Vibes&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  min-height:100dvh;display:flex;align-items:center;justify-content:center;
+  font-family:'Outfit',sans-serif;color:#fbeaf1;overflow:hidden;position:relative;
+  background:#170812;
+  background-image:
+    radial-gradient(700px 460px at 50% -10%,rgba(255,92,141,.16),transparent 65%),
+    radial-gradient(500px 380px at 90% 100%,rgba(200,107,255,.1),transparent 60%);
+}
+.bg-hearts{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bg-hearts i{position:absolute;bottom:-40px;font-style:normal;opacity:0;animation:up linear forwards}
+@keyframes up{0%{transform:translateY(0)}10%{opacity:.35}100%{transform:translateY(-110vh);opacity:0}}
+.card{
+  position:relative;z-index:2;text-align:center;padding:46px 30px;width:min(92vw,420px);
+  background:rgba(36,16,33,.72);backdrop-filter:blur(14px);
+  border:1px solid rgba(255,140,180,.18);border-radius:28px;
+  box-shadow:0 24px 70px rgba(0,0,0,.55);
+}
+.lockring{
+  width:92px;height:92px;margin:0 auto 18px;border-radius:50%;
+  display:grid;place-items:center;font-size:2.3rem;
+  background:rgba(255,92,141,.12);border:1px solid rgba(255,92,141,.45);
+  animation:pulse 2.6s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,92,141,.35)}55%{box-shadow:0 0 0 24px rgba(255,92,141,0)}}
+.pre{font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;color:#b48fa2}
+h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:2.9rem;color:#ffa3c0;margin:6px 0 4px;line-height:1.1}
+.hint{color:#b48fa2;font-size:.95rem;margin-bottom:28px}
+.hint b{color:#eec98a;font-weight:600}
+.boxes{display:flex;gap:10px;justify-content:center;margin-bottom:20px}
+.boxes input{
+  width:46px;height:58px;text-align:center;font-size:1.5rem;font-weight:700;
+  font-family:'Outfit',sans-serif;color:#fbeaf1;caret-color:#ff5c8d;
+  background:#170812;border:1.5px solid rgba(255,140,180,.25);border-radius:14px;
+  transition:border-color .2s,box-shadow .2s,transform .1s;
+}
+.boxes input:focus{outline:none;border-color:#ff5c8d;box-shadow:0 0 0 4px rgba(255,92,141,.18)}
+.boxes.err input{border-color:#ff7d7d;animation:shake .45s}
+@keyframes shake{
+  10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(3px)}
+  30%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}50%{transform:translateX(-4px)}
+}
+.errmsg{color:#ff9d9d;font-size:.92rem;min-height:1.4em;margin-bottom:10px}
+button{
+  width:100%;padding:15px;border:none;border-radius:999px;cursor:pointer;
+  font-family:'Outfit',sans-serif;font-size:1.02rem;font-weight:700;color:#fff;
+  background:linear-gradient(120deg,#ff5c8d,#c86bff);
+  box-shadow:0 10px 28px rgba(255,92,141,.4);transition:transform .18s;
+}
+button:hover{transform:translateY(-2px)}
+button:active{transform:scale(.98)}
+.foot{margin-top:22px;font-size:.78rem;color:#8d6c7d}
+.foot a{color:#b48fa2;text-decoration:none}
+@media(max-width:380px){.boxes input{width:40px;height:52px}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bg-hearts" id="bgh"></div>
+
+<form class="card" method="post" action="{{ url_for('unlock', slug=p.slug) }}" id="frm">
+  <div class="lockring" id="ring">💝</div>
+  <div class="pre">Someone left this for</div>
+  <h1>{{ p.recipient }}</h1>
+  <p class="hint">Enter the secret code <b>{{ p.sender }}</b> gave you</p>
+
+  <div class="boxes {% if error %}err{% endif %}" id="boxes">
+    {% for i in range(1, 7) %}
+    <input name="d{{ i }}" maxlength="1" inputmode="numeric" autocomplete="one-time-code"
+           pattern="[0-9]" {% if i == 1 %}autofocus{% endif %}>
+    {% endfor %}
+  </div>
+  <div class="errmsg">{{ error or '' }}</div>
+  <button type="submit">Unlock 🔓</button>
+  <div class="foot">locked with 💝 by <a href="{{ url_for('index') }}">Ustegify</a></div>
+</form>
+
+<script>
+const inputs = [...document.querySelectorAll('.boxes input')];
+const frm = document.getElementById('frm');
+
+inputs.forEach((inp, i) => {
+  inp.addEventListener('input', () => {
+    inp.value = inp.value.replace(/\D/g, '').slice(0, 1);
+    if (inp.value && i < 5) inputs[i + 1].focus();
+    if (inputs.every(x => x.value)) {
+      document.getElementById('ring').textContent = '💖';
+      setTimeout(() => frm.submit(), 220);
+    }
+  });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && !inp.value && i > 0) inputs[i - 1].focus();
+  });
+  inp.addEventListener('paste', e => {
+    const txt = (e.clipboardData.getData('text') || '').replace(/\D/g, '');
+    if (txt.length >= 2) {
+      e.preventDefault();
+      txt.slice(0, 6).split('').forEach((ch, j) => { if (inputs[j]) inputs[j].value = ch; });
+      if (txt.length >= 6) setTimeout(() => frm.submit(), 220);
+      else inputs[Math.min(txt.length, 5)].focus();
+    }
+  });
+});
+
+/* soft floating hearts */
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const bg = document.getElementById('bgh'), g = ['💗','🩷','💞'];
+  setInterval(() => {
+    if (bg.children.length > 10) return;
+    const h = document.createElement('i');
+    h.textContent = g[Math.random() * g.length | 0];
+    h.style.left = Math.random() * 100 + '%';
+    h.style.fontSize = 12 + Math.random() * 16 + 'px';
+    h.style.animationDuration = 8 + Math.random() * 6 + 's';
+    bg.appendChild(h);
+    setTimeout(() => h.remove(), 15000);
+  }, 1200);
+}
+</script>
+</body>
+</html>

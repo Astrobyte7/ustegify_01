@@ -1,0 +1,151 @@
+<style>
+.ll-cta{
+  position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;
+  display:inline-flex;gap:8px;align-items:center;padding:12px 22px;border-radius:999px;
+  background:linear-gradient(120deg,#ff5c8d,#c86bff);color:#fff;text-decoration:none;
+  font-family:'Outfit',sans-serif;font-weight:700;font-size:.95rem;white-space:nowrap;
+  box-shadow:0 12px 34px rgba(255,92,141,.5);animation:llpop .5s .8s both;
+}
+@keyframes llpop{from{transform:translate(-50%,60px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.ll-preview{
+  position:fixed;top:0;left:0;right:0;z-index:60;text-align:center;padding:11px 16px;
+  background:rgba(238,201,138,.95);color:#3d2205;text-decoration:none;
+  font-family:'Outfit',sans-serif;font-weight:700;font-size:.9rem;
+}
+.ll-credit{
+  position:fixed;right:12px;bottom:10px;z-index:60;color:rgba(255,234,241,.4);
+  font-family:'Outfit',sans-serif;font-size:.72rem;text-decoration:none;
+}
+.ll-credit:hover{color:rgba(255,234,241,.85)}
+.ll-sound{
+  position:fixed;left:12px;bottom:10px;z-index:60;width:38px;height:38px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.35);color:#fff;
+  font-size:1rem;cursor:pointer;backdrop-filter:blur(6px);opacity:.5;transition:opacity .2s;
+}
+.ll-sound:hover{opacity:1}
+.ll-cta,.ll-sound{margin-bottom:env(safe-area-inset-bottom)}
+.ll-amb{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.ll-amb b{position:absolute;bottom:-30px;font-style:normal;opacity:0;will-change:transform;
+  animation:llrise linear forwards}
+@keyframes llrise{0%{transform:translateY(0) rotate(0);opacity:0}
+  10%{opacity:.16}90%{opacity:.16}100%{transform:translateY(-118vh) rotate(28deg);opacity:0}}
+.ll-ripple{position:fixed;z-index:59;pointer-events:none;border-radius:50%;
+  border:2px solid rgba(255,150,190,.6);transform:translate(-50%,-50%);}
+@media (prefers-reduced-motion: reduce){.ll-amb{display:none}}
+</style>
+<div class="ll-amb" id="llAmb" aria-hidden="true"></div>
+
+{% if demo %}
+  <a class="ll-cta" href="{{ url_for('index') }}#templates">💝 Love this? Create yours{% if not account_paid %} for ₹{{ price }}{% endif %} →</a>
+{% elif preview %}
+  <a class="ll-preview" href="{{ url_for('dashboard') }}">👀 PREVIEW — how {{ p.recipient }} will see it. Tap to go back →</a>
+{% else %}
+  <a class="ll-credit" href="{{ url_for('index') }}" target="_blank">made with 💝 Ustegify</a>
+{% endif %}
+<button class="ll-sound" id="llSound" title="Celebration sound on/off" type="button">🔊</button>
+
+<script>
+/* ---- celebration sound (Web Audio, no files) ---- */
+(function () {
+  var muted = false;
+  try { muted = localStorage.getItem('ll_mute') === '1'; } catch (e) {}
+  var btn = document.getElementById('llSound');
+  var AC = null;
+
+  function icon() { btn.textContent = muted ? '🔇' : '🔊'; }
+  icon();
+  btn.addEventListener('click', function () {
+    muted = !muted;
+    try { localStorage.setItem('ll_mute', muted ? '1' : '0'); } catch (e) {}
+    icon();
+    if (!muted) window.llChime();
+  });
+
+  window.llChime = function () {
+    if (muted) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      var notes = [659.25, 783.99, 987.77, 1318.51];   /* E5 G5 B5 E6 */
+      for (var i = 0; i < notes.length; i++) {
+        var o = AC.createOscillator(), g = AC.createGain();
+        o.type = 'sine'; o.frequency.value = notes[i];
+        var t = AC.currentTime + i * 0.09;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.16, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.15);
+        o.connect(g); g.connect(AC.destination);
+        o.start(t); o.stop(t + 1.25);
+      }
+    } catch (e) {}
+  };
+})();
+
+/* ---- shared confetti burst (+ chime) ---- */
+window.confettiBurst = function (duration) {
+  duration = duration || 3200;
+  window.llChime && window.llChime();
+  try { navigator.vibrate && navigator.vibrate([18, 40, 18]); } catch (e) {}
+  const cv = document.createElement('canvas');
+  cv.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:70';
+  document.body.appendChild(cv);
+  const ctx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#ff5c8d', '#eec98a', '#c86bff', '#ffa3c0', '#5dd6a2', '#fff'];
+  const ps = Array.from({ length: 150 }, () => ({
+    x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .4,
+    s: 5 + Math.random() * 7, vy: 2 + Math.random() * 3.6, vx: -1.5 + Math.random() * 3,
+    r: Math.random() * Math.PI, vr: -.12 + Math.random() * .24,
+    c: cols[Math.random() * cols.length | 0]
+  }));
+  const t0 = performance.now();
+  (function tick(t) {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ps.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6); ctx.restore();
+    });
+    if (t - t0 < duration) requestAnimationFrame(tick); else cv.remove();
+  })(t0);
+};
+
+/* ---- ambient floating hearts (subtle, behind everything) ---- */
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+  var amb = document.getElementById('llAmb');
+  if (!amb) return;
+  var glyphs = ['💗', '🤍', '💛', '✨', '💫'];
+  function spawn() {
+    var b = document.createElement('b');
+    b.textContent = glyphs[Math.random() * glyphs.length | 0];
+    b.style.left = Math.random() * 100 + 'vw';
+    b.style.fontSize = (12 + Math.random() * 20) + 'px';
+    b.style.animationDuration = (9 + Math.random() * 8) + 's';
+    amb.appendChild(b);
+    setTimeout(function () { b.remove(); }, 18000);
+  }
+  for (var i = 0; i < 4; i++) setTimeout(spawn, i * 900);
+  setInterval(spawn, 2600);
+})();
+
+/* ---- gentle tap ripple everywhere ---- */
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return;
+  window.addEventListener('pointerdown', function (e) {
+    var r = document.createElement('span');
+    r.className = 'll-ripple';
+    r.style.left = e.clientX + 'px';
+    r.style.top = e.clientY + 'px';
+    r.style.width = r.style.height = '10px';
+    document.body.appendChild(r);
+    r.animate(
+      [{ width: '10px', height: '10px', opacity: .55 },
+       { width: '64px', height: '64px', opacity: 0 }],
+      { duration: 480, easing: 'cubic-bezier(.2,.7,.3,1)' }
+    ).onfinish = function () { r.remove(); };
+  }, { passive: true });
+})();
+</script>

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🪐 You are my universe, {{ p.recipient }}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪐</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Great+Vibes&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  min-height:100dvh;overflow-x:hidden;font-family:'Outfit',sans-serif;color:#d7cff5;text-align:center;
+  padding:calc(30px + env(safe-area-inset-top)) 14px calc(120px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;align-items:center;
+  background:
+    radial-gradient(760px 560px at 50% 44%,rgba(255,150,90,.14),transparent 60%),
+    radial-gradient(820px 620px at 15% 10%,rgba(150,90,255,.20),transparent 62%),
+    linear-gradient(180deg,#0d0725,#0a0620 55%,#06040f);
+}
+.dust{position:fixed;border-radius:50%;background:#e6dcff;pointer-events:none;animation:tw 3.6s infinite}
+@keyframes tw{0%,100%{opacity:.1}50%{opacity:.75}}
+.pre{font-size:.78rem;letter-spacing:.26em;text-transform:uppercase;color:#a292d8;font-weight:600}
+h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(2.1rem,8vw,3rem);
+  color:#f3ecff;margin:6px 0 2px;text-shadow:0 0 26px rgba(180,130,255,.5)}
+.tip{color:#a292d8;font-size:.9rem;margin:6px 0 4px;max-width:420px}
+
+.systemwrap{position:relative;width:min(96vw,470px);aspect-ratio:1;margin:8px auto 0}
+.system{width:100%;height:100%;display:block;overflow:visible}
+.orbit{fill:none;stroke:rgba(190,170,255,.16);stroke-width:1}
+.pl{cursor:pointer}
+.pl .hit{fill:#fff;fill-opacity:0}
+.pl .body{transition:filter .3s}
+.pl .ring{fill:none;stroke-width:2.2;opacity:.75}
+.pl.done .body{filter:drop-shadow(0 0 9px rgba(255,240,190,.95))}
+.pl .tick{fill:#fff;font-size:13px;text-anchor:middle;opacity:0;transition:opacity .4s;pointer-events:none}
+.pl.done .tick{opacity:1}
+.sun{filter:drop-shadow(0 0 26px rgba(255,170,80,.85))}
+.sunname{fill:#fff2d8;font-family:'Great Vibes',cursive;font-size:30px;text-anchor:middle;
+  pointer-events:none;paint-order:stroke;stroke:#2a1400;stroke-width:3px}
+
+.hud{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 0}
+.stat{padding:8px 16px;border-radius:999px;border:1px solid rgba(190,170,255,.3);
+  background:rgba(30,20,60,.55);font-size:.85rem;color:#d7cff5;font-weight:600}
+.pausebtn{padding:8px 16px;border-radius:999px;border:1px solid rgba(190,170,255,.34);
+  background:rgba(30,20,60,.4);font-family:'Outfit',sans-serif;font-size:.85rem;color:#d7cff5;
+  font-weight:600;cursor:pointer}
+
+.modal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;
+  background:rgba(8,5,20,.72);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .4s}
+.modal.show{opacity:1;pointer-events:auto}
+.mbox{width:min(92vw,420px);background:linear-gradient(#1a1140,#120c2c);
+  border:1px solid rgba(190,170,255,.32);border-radius:22px;padding:30px 26px;
+  box-shadow:0 26px 70px rgba(0,0,0,.7);transform:scale(.92);transition:transform .4s}
+.modal.show .mbox{transform:none}
+.mbox .pname{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:#a292d8}
+.mbox .rtext{font-family:'Cormorant Garamond',serif;font-size:1.42rem;line-height:1.6;
+  color:#f0e9ff;margin:12px 0 6px}
+.mbox .pfact{font-size:.8rem;line-height:1.5;color:#a292d8;margin:10px 0 0;
+  padding-top:10px;border-top:1px solid rgba(190,170,255,.18)}
+.mbox .close{margin-top:16px;background:none;border:1px solid rgba(190,170,255,.4);color:#d7cff5;
+  padding:9px 22px;border-radius:999px;font-family:'Outfit',sans-serif;cursor:pointer;font-size:.86rem}
+
+.overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;
+  background:rgba(8,5,20,.88);backdrop-filter:blur(9px);opacity:0;pointer-events:none;transition:opacity .8s}
+.overlay.show{opacity:1;pointer-events:auto}
+.card{width:min(93vw,520px);background:linear-gradient(#1a1140,#110b28);
+  border:1px solid rgba(190,170,255,.32);border-radius:22px;padding:34px 28px 30px;
+  box-shadow:0 30px 80px rgba(0,0,0,.75);transform:translateY(22px) scale(.95);
+  transition:transform .8s;max-height:86dvh;overflow:auto}
+.overlay.show .card{transform:none}
+.card .big{font-size:2.4rem}
+.card h2{font-family:'Great Vibes',cursive;font-weight:400;font-size:2.1rem;color:#f3ecff;margin:6px 0 14px}
+.card .body{font-family:'Cormorant Garamond',serif;font-size:1.3rem;line-height:1.66;
+  white-space:pre-line;text-align:left;color:#e2d9ff}
+.card .from{margin-top:20px;font-family:'Great Vibes',cursive;font-size:1.8rem;color:#c9a9ff;text-align:right}
+.again{margin-top:20px;background:none;border:1px solid rgba(190,170,255,.4);color:#d7cff5;
+  padding:10px 22px;border-radius:999px;font-family:'Outfit',sans-serif;cursor:pointer;font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div class="pre">{{ p.sender }} mapped a solar system</div>
+<h1>You are my universe</h1>
+<p class="tip" id="tip">Every planet here orbits you, spaced and paced by its real orbit. Tap one to see why. 🪐</p>
+
+<div class="systemwrap">
+  <svg class="system" id="system" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="sung"><stop offset="0" stop-color="#fff6d8"/>
+        <stop offset=".45" stop-color="#ffca63"/><stop offset="1" stop-color="#ff8a2b"/></radialGradient>
+    </defs>
+    <g id="orbits"></g>
+    <circle class="sun" cx="500" cy="500" r="62" fill="url(#sung)"></circle>
+    <text class="sunname" x="500" y="512">{{ p.recipient }}</text>
+    <g id="planets"></g>
+  </svg>
+</div>
+
+<div class="hud">
+  <span class="stat" id="prog">0 of 0 visited</span>
+  <button class="pausebtn" id="pause">⏸ Pause orbits</button>
+</div>
+
+<div class="modal" id="modal">
+  <div class="mbox">
+    <div class="pname" id="pname"></div>
+    <p class="rtext" id="rtext"></p>
+    <p class="pfact" id="pfact"></p>
+    <button class="close" id="close">Keep orbiting →</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="big">🪐✨</div>
+    <h2>Every orbit, accounted for</h2>
+    <p class="body">{{ c.message }}</p>
+    <p class="from">— {{ p.sender }}</p>
+    <button class="again" id="again">Watch it turn again ↺</button>
+  </div>
+</div>
+
+{% include 'viewers/_chrome.html' %}
+<script>
+const REASONS = {{ c.reasons|tojson }}.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 8);
+
+/* real-ish planet identities: colour, size, orbital period ratio (Kepler-ish spacing) */
+const PLANETS = [
+  { n:'Mercury', c:'#c8b6a6', r:10, ring:null, au:0.39,  yr:0.24,
+    f:'Smallest planet. A year lasts 88 Earth days, but one solar day on it lasts 176.' },
+  { n:'Venus',   c:'#e8c27a', r:15, ring:null, au:0.72,  yr:0.62,
+    f:'Rotates backwards, and so slowly that its day is longer than its year.' },
+  { n:'Earth',   c:'#5b93ff', r:16, ring:null, au:1.00,  yr:1.00,
+    f:'The only place in the catalogue where any of this has ever been felt by anyone.' },
+  { n:'Mars',    c:'#e2734a', r:12, ring:null, au:1.52,  yr:1.88,
+    f:'Home to Olympus Mons — a volcano roughly two and a half times the height of Everest.' },
+  { n:'Jupiter', c:'#d9a97a', r:26, ring:null, au:5.20,  yr:11.86,
+    f:'So massive that it and the Sun orbit a shared point lying just outside the Sun\'s surface.' },
+  { n:'Saturn',  c:'#e8d09a', r:23, ring:'#d8c398', au:9.54, yr:29.46,
+    f:'Its rings are mostly water ice and, in places, only about ten metres thick.' },
+  { n:'Uranus',  c:'#8fd8e0', r:19, ring:null, au:19.19, yr:84.01,
+    f:'Tipped about 98 degrees onto its side, so each pole spends decades facing the Sun.' },
+  { n:'Neptune', c:'#5f7de8', r:18, ring:null, au:30.07, yr:164.8,
+    f:'Predicted by mathematics from Uranus\'s wobble, then found almost exactly where predicted.' }
+];
+
+const SVG = 'http://www.w3.org/2000/svg';
+const orbitsG = document.getElementById('orbits');
+const planetsG = document.getElementById('planets');
+const N = REASONS.length;
+let visited = 0, paused = false;
+
+const nodes = [];
+REASONS.forEach((reason, i) => {
+  const meta = PLANETS[i % PLANETS.length];
+  /* spacing follows real semi-major axes on a compressed scale so all 8 fit */
+  const rad = 118 + Math.pow(meta.au, 0.42) * 118;
+  /* orbital periods keep their true ordering, compressed so they stay watchable */
+  const period = 5 + 3.2 * Math.pow(meta.yr, 0.36);
+
+  const o = document.createElementNS(SVG, 'circle');
+  o.setAttribute('class', 'orbit');
+  o.setAttribute('cx', 500); o.setAttribute('cy', 500); o.setAttribute('r', rad);
+  orbitsG.appendChild(o);
+
+  const g = document.createElementNS(SVG, 'g');
+  g.setAttribute('class', 'pl');
+
+  const hit = document.createElementNS(SVG, 'circle');
+  hit.setAttribute('class', 'hit');
+  hit.setAttribute('r', meta.r + 22);
+  g.appendChild(hit);
+
+  if (meta.ring) {
+    const rg = document.createElementNS(SVG, 'ellipse');
+    rg.setAttribute('class', 'ring');
+    rg.setAttribute('rx', meta.r * 1.9); rg.setAttribute('ry', meta.r * 0.62);
+    rg.setAttribute('stroke', meta.ring);
+    rg.setAttribute('transform', 'rotate(-18)');
+    g.appendChild(rg);
+  }
+  const b = document.createElementNS(SVG, 'circle');
+  b.setAttribute('class', 'body');
+  b.setAttribute('r', meta.r);
+  b.setAttribute('fill', meta.c);
+  g.appendChild(b);
+
+  const tick = document.createElementNS(SVG, 'text');
+  tick.setAttribute('class', 'tick');
+  tick.setAttribute('y', 5);
+  tick.textContent = '✓';
+  g.appendChild(tick);
+
+  g.addEventListener('click', () => open(i));
+  planetsG.appendChild(g);
+
+  nodes.push({ g, rad, period, phase: Math.random() * Math.PI * 2, meta, reason, done: false });
+});
+
+document.getElementById('prog').textContent = '0 of ' + N + ' visited';
+
+/* ---------- animation ---------- */
+let t0 = performance.now(), clock = 0;
+(function tick(now) {
+  const dt = (now - t0) / 1000; t0 = now;
+  if (!paused) clock += dt;
+  nodes.forEach(p => {
+    const a = p.phase + clock * (2 * Math.PI / p.period);
+    p.g.setAttribute('transform',
+      `translate(${500 + Math.cos(a) * p.rad} ${500 + Math.sin(a) * p.rad})`);
+  });
+  requestAnimationFrame(tick);
+})(t0);
+
+/* ---------- interaction ---------- */
+const modal = document.getElementById('modal');
+function open(i) {
+  const p = nodes[i];
+  document.getElementById('pname').textContent =
+    p.meta.n + ' · ' + p.meta.au + ' AU · orbital period ' +
+    (p.meta.yr < 1 ? Math.round(p.meta.yr * 365) + ' days' : p.meta.yr + ' years');
+  document.getElementById('rtext').textContent = p.reason;
+  document.getElementById('pfact').textContent = p.meta.f;
+  modal.classList.add('show');
+  paused = true;
+  if (!p.done) {
+    p.done = true; p.g.classList.add('done'); visited++;
+    document.getElementById('prog').textContent = visited + ' of ' + N + ' visited';
+    try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
+    window.llChime && window.llChime();
+  }
+}
+function close() {
+  modal.classList.remove('show');
+  paused = false;
+  if (visited === N && !document.getElementById('overlay').classList.contains('show')) {
+    document.getElementById('tip').textContent = 'Every last one of them. ✦';
+    setTimeout(() => {
+      window.confettiBurst && window.confettiBurst(3400);
+      document.getElementById('overlay').classList.add('show');
+    }, 600);
+  }
+}
+document.getElementById('close').addEventListener('click', close);
+modal.addEventListener('click', e => { if (e.target === modal) close(); });
+
+const pauseBtn = document.getElementById('pause');
+pauseBtn.addEventListener('click', () => {
+  paused = !paused;
+  pauseBtn.textContent = paused ? '▶ Resume orbits' : '⏸ Pause orbits';
+});
+
+document.getElementById('again').addEventListener('click', () => {
+  document.getElementById('overlay').classList.remove('show');
+  nodes.forEach(p => { p.done = false; p.g.classList.remove('done'); });
+  visited = 0; paused = false;
+  pauseBtn.textContent = '⏸ Pause orbits';
+  document.getElementById('prog').textContent = '0 of ' + N + ' visited';
+  document.getElementById('tip').textContent = 'Every planet here orbits you. Tap one to see why. 🪐';
+});
+
+/* twinkles */
+for (let i = 0; i < 30; i++) {
+  const d = document.createElement('i');
+  d.className = 'dust';
+  const s = Math.random() * 2 + 1;
+  d.style.width = d.style.height = s + 'px';
+  d.style.left = Math.random() * 100 + '%';
+  d.style.top = Math.random() * 100 + '%';
+  d.style.animationDelay = Math.random() * 3.6 + 's';
+  document.body.appendChild(d);
+}
+</script>
+</body>
+</html>

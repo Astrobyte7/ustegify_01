@@ -1,0 +1,34 @@
+{% extends "legal/_shell.html" %}
+{% block title %}Contact us — {{ brand }}{% endblock %}
+{% block legal_title %}Contact us{% endblock %}
+{% block legal_body %}
+
+<p>We are a small operation and we read every message ourselves.</p>
+
+<div class="contact-card">
+  <div class="crow"><span>✉️</span><div><b>Email</b><br>
+    <a href="mailto:{{ support_email }}">{{ support_email }}</a></div></div>
+  <div class="crow"><span>📍</span><div><b>{{ legal_name }}</b><br>
+    {% if business_addr %}{{ business_addr }}<br>{% endif %}{{ business_city }}</div></div>
+  <div class="crow"><span>⏱️</span><div><b>Response time</b><br>
+    Usually within 1–2 working days.</div></div>
+</div>
+
+<h2>Before you write</h2>
+<ul>
+  <li><strong>Lost your page link or PIN?</strong> Both are always shown in your dashboard, with one-tap
+      copy and WhatsApp share.</li>
+  <li><strong>Forgot your password?</strong> Use the “Forgot your password?” link on the sign-in page.</li>
+  <li><strong>Account expired?</strong> Accounts are deleted automatically {{ account_ttl_days }} days after
+      activation. Deleted pages cannot be restored — simply sign up again to start fresh.</li>
+  <li><strong>Payment issue?</strong> Include your Razorpay payment ID, the date and the amount so we can
+      trace it quickly. See our <a href="{{ url_for('refund') }}">refund policy</a>.</li>
+</ul>
+
+<h2>Report abuse or a copyright concern</h2>
+<p>If a page created on {{ brand }} harasses you, impersonates you, or uses your photograph or
+copyrighted work without permission, email <a href="mailto:{{ support_email }}">{{ support_email }}</a>
+with the page link and a description. We take these seriously and will investigate promptly, removing
+content where warranted.</p>
+
+{% endblock %}

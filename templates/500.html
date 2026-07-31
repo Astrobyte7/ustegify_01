@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Something went wrong — {{ brand }}{% endblock %}
+{% block content %}
+<div class="wrap narrow center" style="padding:70px 0">
+  <div style="font-size:3rem">💔</div>
+  <h1 class="serif" style="font-size:2rem;margin:10px 0">Something went wrong</h1>
+  <p class="mut">That one is on us, not you. The error has been logged and we'll look into it.</p>
+  <p class="mut small" style="margin-top:10px">If it keeps happening, email
+    <a href="mailto:{{ support_email }}">{{ support_email }}</a>.</p>
+  <div style="margin-top:26px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+    <a class="btn primary" href="{{ url_for('index') }}">Back to home</a>
+    {% if user %}<a class="btn ghost" href="{{ url_for('dashboard') }}">My pages</a>{% endif %}
+  </div>
+</div>
+{% endblock %}

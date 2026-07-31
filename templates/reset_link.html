@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Your reset link — {{ brand }}{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <div class="panel center" style="max-width:460px;margin-inline:auto">
+    <div style="font-size:2.4rem">🔐</div>
+    <h1 class="serif" style="font-size:1.7rem;margin:6px 0">Your reset link</h1>
+    <p class="mut small">Here's your one-time reset link for <b>{{ email }}</b>. It expires in 30 minutes.</p>
+    <a class="btn primary big" style="margin-top:18px;width:100%" href="{{ link }}">Set a new password →</a>
+    {% if smtp_ready %}
+      <div class="testmode" style="margin-top:18px;text-align:left">⚠️ <strong>The email couldn't be sent</strong>, so we're showing the link instead.
+        {% if smtp_error %}<br>Reason: <span class="mono">{{ smtp_error }}</span>{% endif %}
+        <br>Fix it with <span class="mono">python test_email.py you@inbox.com</span>, then check the sender is verified in Brevo.</div>
+    {% else %}
+      <div class="testmode" style="margin-top:18px;text-align:left">ℹ️ <strong>Email isn't configured in this running app.</strong>
+        On Railway add the <span class="mono">SMTP_*</span> values under <strong>Variables</strong> (the <span class="mono">.env</span> file is not deployed).
+        Running locally, fill them in <span class="mono">.env</span> and <strong>restart</strong> the app.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

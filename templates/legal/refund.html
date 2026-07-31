@@ -1,0 +1,63 @@
+{% extends "legal/_shell.html" %}
+{% block title %}Refund &amp; Cancellation Policy — {{ brand }}{% endblock %}
+{% block legal_title %}Refund &amp; Cancellation Policy{% endblock %}
+{% block legal_body %}
+
+<p>{{ brand }} sells immediate digital access. This policy explains exactly when a refund is and is not
+available, so there are no surprises on either side.</p>
+
+<h2>1. What you are buying</h2>
+<p>A one-time activation that unlocks the page builder for <strong>{{ account_ttl_days }} days</strong>.
+Access is granted instantly on successful payment, and you can create unlimited pages during that
+period. Because the product is digital and delivered immediately, it is consumed the moment it is
+supplied.</p>
+
+<h2>2. Try before you pay</h2>
+<p>Every template has a <strong>free, fully playable live demo</strong> on our home page. You can
+experience exactly what your recipient will see before spending anything. We strongly encourage you to
+try the demos first — this is why they exist.</p>
+
+<h2>3. Refunds are not available once access is granted</h2>
+<p><strong>Because activation delivers instant, irreversible access to the full product, payments are
+non-refundable once your account has been activated.</strong> This includes cases where you changed your
+mind, no longer need the page, created fewer pages than expected, let the access period lapse without
+using it, or had your account suspended for a breach of our Terms.</p>
+
+<h2>4. When we <em>will</em> refund</h2>
+<p>We will issue a full refund, without argument, in these situations:</p>
+<ul>
+  <li><strong>Duplicate payment</strong> — you were charged more than once for the same activation.</li>
+  <li><strong>Payment taken but access not granted</strong> — money left your account and your access was
+      not unlocked, and we are unable to resolve it.</li>
+  <li><strong>Proven, prolonged failure on our side</strong> — the Service was unavailable for a
+      substantial part of your access period due to a fault attributable to us, and we could not fix it
+      after you reported it.</li>
+  <li>Any case where a refund is required by applicable Indian law.</li>
+</ul>
+
+<h2>5. Failed and pending payments</h2>
+<p>If a payment fails or is cancelled midway, any amount debited is normally reversed automatically by
+your bank or payment provider, typically within 5–7 working days. This reversal is handled by Razorpay
+and your bank, not by us. If it has not appeared after 7 working days, contact us with the transaction
+details and we will help you trace it.</p>
+
+<h2>6. How to request a refund</h2>
+<p>Email <a href="mailto:{{ support_email }}">{{ support_email }}</a> within <strong>7 days</strong> of the
+transaction, from the email address on the account, including the Razorpay payment ID, the date, the
+amount, and a short description of the problem. We aim to acknowledge within 2 working days and to
+decide within 7 working days.</p>
+
+<h2>7. How approved refunds are paid</h2>
+<p>Approved refunds are returned to the original payment method through Razorpay. Banks typically take a
+further 5–10 working days to credit the amount. We cannot refund to a different account or method.</p>
+
+<h2>8. Cancellation</h2>
+<p>There is no recurring subscription and nothing to cancel — access simply ends after
+{{ account_ttl_days }} days unless you choose to extend it. You may delete your pages or your account at
+any time from your dashboard; deleting early does not create a refund entitlement.</p>
+
+<h2>9. Contact</h2>
+<p>{{ legal_name }}{% if business_addr %}, {{ business_addr }}{% endif %}, {{ business_city }}.<br>
+Email: <a href="mailto:{{ support_email }}">{{ support_email }}</a></p>
+
+{% endblock %}

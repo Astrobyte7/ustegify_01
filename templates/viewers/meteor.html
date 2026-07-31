@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🌠 Make a wish, {{ p.recipient }}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌠</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Great+Vibes&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  min-height:100dvh;overflow-x:hidden;font-family:'Outfit',sans-serif;color:#cdd6f5;text-align:center;
+  padding:calc(30px + env(safe-area-inset-top)) 14px calc(120px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;align-items:center;position:relative;
+  background:
+    radial-gradient(800px 560px at 70% 6%,rgba(120,110,255,.20),transparent 62%),
+    radial-gradient(700px 520px at 12% 88%,rgba(255,190,110,.12),transparent 60%),
+    linear-gradient(180deg,#0a0c2a,#06081c 58%,#04050f);
+}
+.dust{position:fixed;border-radius:50%;background:#e2e9ff;pointer-events:none;animation:tw 3.2s infinite;z-index:0}
+@keyframes tw{0%,100%{opacity:.12}50%{opacity:.85}}
+.field{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.wrap{position:relative;z-index:3;width:100%;max-width:560px;display:flex;flex-direction:column;align-items:center}
+.pre{font-size:.78rem;letter-spacing:.26em;text-transform:uppercase;color:#8f9ada;font-weight:600}
+h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(2.1rem,8vw,3rem);
+  color:#f0f4ff;margin:6px 0 2px;text-shadow:0 0 26px rgba(140,150,255,.5)}
+.tip{color:#8f9ada;font-size:.92rem;margin:6px 0 2px;max-width:430px}
+
+/* a meteor is a tappable streak */
+.meteor{position:absolute;pointer-events:auto;cursor:pointer;z-index:2;
+  height:3px;transform-origin:left center}
+.meteor::before{content:'';position:absolute;right:0;top:-3.5px;width:10px;height:10px;border-radius:50%;
+  background:#fff;box-shadow:0 0 16px 5px rgba(255,240,190,.95)}
+.meteor .tail{position:absolute;inset:0;border-radius:3px;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(190,215,255,.55),rgba(255,250,220,.95))}
+.meteor .pad{position:absolute;left:0;top:-26px;width:100%;height:56px}
+
+.showerline{font-size:.8rem;color:#7f8bd0;margin:8px 0 2px;
+  font-family:'Outfit',sans-serif;letter-spacing:.02em}
+.showerline b{color:#cdd6f5;letter-spacing:.06em}
+.radiant{position:fixed;z-index:2;pointer-events:none;transform:translate(-50%,-50%);
+  display:flex;flex-direction:column;align-items:center;gap:5px;opacity:.55}
+.radiant span{width:15px;height:15px;border-radius:50%;border:1px dashed rgba(180,200,255,.75);
+  animation:rad 2.6s ease-in-out infinite}
+@keyframes rad{0%,100%{transform:scale(.8);opacity:.5}50%{transform:scale(1.35);opacity:1}}
+.radiant em{font-style:normal;font-size:.6rem;letter-spacing:.2em;color:#8f9ada}
+.hud{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px 0 0}
+.stat{padding:8px 16px;border-radius:999px;border:1px solid rgba(150,160,255,.28);
+  background:rgba(20,24,60,.55);font-size:.85rem;color:#cdd6f5;font-weight:600}
+
+.jar{width:min(94vw,430px);margin:20px auto 0;padding:16px 16px 12px;border-radius:18px;
+  background:rgba(16,20,48,.55);border:1px solid rgba(150,160,255,.2);text-align:left}
+.jar h3{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:#8f9ada;
+  font-weight:600;margin-bottom:10px}
+.wish{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid rgba(150,160,255,.12);
+  font-family:'Cormorant Garamond',serif;font-size:1.16rem;line-height:1.45;color:#e6ecff;
+  opacity:0;transform:translateY(6px);transition:opacity .6s,transform .6s}
+.wish:first-of-type{border-top:none}
+.wish.on{opacity:1;transform:none}
+.wish .s{color:#ffd98a;font-size:.95rem;line-height:1.7}
+.wish.locked{opacity:.28;font-style:italic;color:#8f9ada;transform:none}
+
+.overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;
+  background:rgba(4,6,20,.88);backdrop-filter:blur(9px);opacity:0;pointer-events:none;transition:opacity .8s}
+.overlay.show{opacity:1;pointer-events:auto}
+.card{width:min(93vw,520px);background:linear-gradient(#121840,#0b0f28);
+  border:1px solid rgba(150,170,255,.3);border-radius:22px;padding:34px 28px 30px;
+  box-shadow:0 30px 80px rgba(0,0,0,.75);transform:translateY(22px) scale(.95);
+  transition:transform .8s;max-height:86dvh;overflow:auto}
+.overlay.show .card{transform:none}
+.card .big{font-size:2.4rem}
+.card h2{font-family:'Great Vibes',cursive;font-weight:400;font-size:2.1rem;color:#f0f4ff;margin:6px 0 14px}
+.card .body{font-family:'Cormorant Garamond',serif;font-size:1.3rem;line-height:1.66;
+  white-space:pre-line;text-align:left;color:#dee5ff}
+.card .from{margin-top:20px;font-family:'Great Vibes',cursive;font-size:1.8rem;color:#a9bcff;text-align:right}
+.again{margin-top:20px;background:none;border:1px solid rgba(150,170,255,.4);color:#cdd6f5;
+  padding:10px 22px;border-radius:999px;font-family:'Outfit',sans-serif;cursor:pointer;font-size:.88rem}
+@media (prefers-reduced-motion: reduce){.meteor{animation:none}}
+</style>
+</head>
+<body>
+<div class="field" id="field"></div>
+<div class="radiant" id="radiant"><span></span><em id="radlabel"></em></div>
+
+<div class="wrap">
+  <div class="pre">{{ p.sender }} sent you a meteor shower</div>
+  <h1>Make a wish</h1>
+  <p class="showerline" id="showerline"></p>
+  <p class="tip" id="tip">Shooting stars are falling. <b>Tap one</b> before it burns out — each is carrying a wish for you. 🌠</p>
+
+  <div class="hud">
+    <span class="stat" id="prog">0 of 0 caught</span>
+    <span class="stat" id="missed">0 missed</span>
+  </div>
+
+  <div class="jar">
+    <h3>✦ Wishes you've caught</h3>
+    <div id="list"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="big">🌠</div>
+    <h2>Every wish, caught</h2>
+    <p class="body">{{ c.message }}</p>
+    <p class="from">— {{ p.sender }}</p>
+    <button class="again" id="again">Watch the sky again ↺</button>
+  </div>
+</div>
+
+{% include 'viewers/_chrome.html' %}
+<script>
+const SHOWERS = {
+  perseids:     { n:'Perseids',       peak:'12–13 August',   zhr:100, v:59,
+                  parent:'comet 109P/Swift–Tuttle', from:'Perseus' },
+  geminids:     { n:'Geminids',       peak:'13–14 December', zhr:150, v:35,
+                  parent:'asteroid 3200 Phaethon',  from:'Gemini' },
+  leonids:      { n:'Leonids',        peak:'17–18 November', zhr:15,  v:71,
+                  parent:'comet 55P/Tempel–Tuttle', from:'Leo' },
+  quadrantids:  { n:'Quadrantids',    peak:'3–4 January',    zhr:120, v:41,
+                  parent:'asteroid 2003 EH₁',        from:'Boötes' },
+  lyrids:       { n:'Lyrids',         peak:'22–23 April',    zhr:18,  v:49,
+                  parent:'comet C/1861 G1 Thatcher', from:'Lyra' },
+  orionids:     { n:'Orionids',       peak:'21–22 October',  zhr:20,  v:66,
+                  parent:'comet 1P/Halley',          from:'Orion' },
+  etaaquariids: { n:'Eta Aquariids',  peak:'5–6 May',        zhr:50,  v:66,
+                  parent:'comet 1P/Halley',          from:'Aquarius' }
+};
+const SH = SHOWERS[{{ (c.shower or 'perseids')|tojson }}] || SHOWERS.perseids;
+document.getElementById('showerline').innerHTML =
+  '<b>' + SH.n + '</b> · peaks ' + SH.peak + ' · up to ' + SH.zhr +
+  '/hour · ' + SH.v + ' km/s · debris from ' + SH.parent;
+document.getElementById('radlabel').textContent = 'RADIANT · ' + SH.from;
+
+const WISHES = {{ c.wishes|tojson }}.split('\n').map(s => s.trim()).filter(Boolean);
+const N = WISHES.length;
+const field = document.getElementById('field');
+const listEl = document.getElementById('list');
+
+/* twinkling background stars */
+for (let i = 0; i < 34; i++) {
+  const d = document.createElement('i');
+  d.className = 'dust';
+  const s = Math.random() * 2 + 1;
+  d.style.width = d.style.height = s + 'px';
+  d.style.left = Math.random() * 100 + '%';
+  d.style.top = Math.random() * 100 + '%';
+  d.style.animationDelay = Math.random() * 3.2 + 's';
+  document.body.appendChild(d);
+}
+
+/* wish list starts as locked placeholders */
+const rows = WISHES.map((w, i) => {
+  const r = document.createElement('div');
+  r.className = 'wish locked';
+  r.innerHTML = '<span class="s">✦</span><span>a wish still up there…</span>';
+  listEl.appendChild(r);
+  return r;
+});
+document.getElementById('prog').textContent = '0 of ' + N + ' caught';
+
+let caught = 0, missed = 0, queue = [], running = true;
+
+function resetQueue() {
+  queue = WISHES.map((w, i) => i);
+  for (let i = queue.length - 1; i > 0; i--) {
+    const j = Math.random() * (i + 1) | 0;
+    [queue[i], queue[j]] = [queue[j], queue[i]];
+  }
+}
+resetQueue();
+
+const pending = new Set();
+
+/* place the radiant, then stream meteors outward from it — the perspective
+   effect that makes a real shower look like it has a single origin point */
+let RADX = 0, RADY = 0;
+function placeRadiant() {
+  RADX = window.innerWidth * 0.22;
+  RADY = window.innerHeight * 0.17;
+  const r = document.getElementById('radiant');
+  r.style.left = RADX + 'px';
+  r.style.top = RADY + 'px';
+}
+placeRadiant();
+window.addEventListener('resize', placeRadiant);
+
+function launch() {
+  if (!running) return;
+  if (caught >= N) return;
+  const avail = WISHES.map((_, i) => i).filter(i => !rows[i].classList.contains('on') && !pending.has(i));
+  if (!avail.length) return;
+  const idx = avail[Math.random() * avail.length | 0];
+  pending.add(idx);
+
+  const el = document.createElement('div');
+  el.className = 'meteor';
+  el.innerHTML = '<div class="tail"></div><div class="pad"></div>';
+
+  const vw = window.innerWidth, vh = window.innerHeight;
+  /* outward angle, biased into the visible quadrant away from the radiant */
+  const ang = (12 + Math.random() * 66) * Math.PI / 180;
+  const r0 = 60 + Math.random() * 150;                 /* start a little out from the radiant */
+  const startX = RADX + Math.cos(ang) * r0;
+  const startY = RADY + Math.sin(ang) * r0;
+  const dist = Math.min(vh * 1.15, 420 + Math.random() * 380);
+  const dur = 2600 + Math.random() * 1500;             /* generous — easy to tap */
+  const len = 90 + r0 * 0.45;                          /* trails lengthen away from radiant */
+
+  el.style.left = startX + 'px';
+  el.style.top = startY + 'px';
+  el.style.width = len + 'px';
+  el.style.transform = `rotate(${ang * 180 / Math.PI}deg)`;
+  field.appendChild(el);
+
+  const anim = el.animate(
+    [{ transform: `rotate(${ang * 180 / Math.PI}deg) translate(0,0)`, opacity: 0 },
+     { opacity: 1, offset: 0.14 },
+     { opacity: 1, offset: 0.8 },
+     { transform: `rotate(${ang * 180 / Math.PI}deg) translate(${dist}px,0)`, opacity: 0 }],
+    { duration: dur, easing: 'linear' });
+
+  let done = false;
+  el.addEventListener('pointerdown', ev => {
+    ev.preventDefault();
+    if (done) return;
+    done = true;
+    pending.delete(idx);
+    anim.cancel();
+    catchWish(idx, el);
+  });
+
+  anim.onfinish = () => {
+    if (!done) {
+      done = true;
+      pending.delete(idx);
+      missed++;
+      document.getElementById('missed').textContent = missed + ' missed';
+    }
+    el.remove();
+  };
+}
+
+function catchWish(i, el) {
+  /* burst where it was caught */
+  const r = el.getBoundingClientRect();
+  const cx = r.right, cy = r.top + r.height / 2;
+  for (let k = 0; k < 12; k++) {
+    const s = document.createElement('div');
+    const sz = 4 + Math.random() * 5;
+    s.style.cssText = `position:fixed;left:${cx}px;top:${cy}px;width:${sz}px;height:${sz}px;
+      border-radius:50%;background:${k % 2 ? '#ffd98a' : '#ffffff'};z-index:60;pointer-events:none`;
+    document.body.appendChild(s);
+    const a = Math.random() * 6.28, d = 26 + Math.random() * 54;
+    s.animate([{ transform: 'translate(0,0)', opacity: 1 },
+               { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px)`, opacity: 0 }],
+      { duration: 620, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => s.remove();
+  }
+  el.remove();
+
+  const row = rows[i];
+  row.classList.remove('locked');
+  row.innerHTML = '<span class="s">🌠</span><span>' +
+    WISHES[i].replace(/[<>&]/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[ch])) + '</span>';
+  requestAnimationFrame(() => row.classList.add('on'));
+
+  caught++;
+  document.getElementById('prog').textContent = caught + ' of ' + N + ' caught';
+  try { navigator.vibrate && navigator.vibrate(14); } catch (e) {}
+  window.llChime && window.llChime();
+
+  if (caught === N) {
+    running = false;
+    document.getElementById('tip').innerHTML = 'Not one of them got away. ✦';
+    setTimeout(() => {
+      window.confettiBurst && window.confettiBurst(3600);
+      document.getElementById('overlay').classList.add('show');
+    }, 900);
+  }
+}
+
+/* keep two or three in the sky at once */
+setInterval(() => { if (running && pending.size < 3) launch(); }, 1100);
+setTimeout(launch, 500);
+setTimeout(launch, 1600);
+
+document.getElementById('again').addEventListener('click', () => {
+  document.getElementById('overlay').classList.remove('show');
+  rows.forEach(r => {
+    r.className = 'wish locked';
+    r.innerHTML = '<span class="s">✦</span><span>a wish still up there…</span>';
+  });
+  caught = 0; missed = 0; pending.clear(); running = true;
+  document.getElementById('prog').textContent = '0 of ' + N + ' caught';
+  document.getElementById('missed').textContent = '0 missed';
+  document.getElementById('tip').innerHTML =
+    'Shooting stars are falling. <b>Tap one</b> before it burns out — each is carrying a wish for you. 🌠';
+  setTimeout(launch, 400);
+});
+</script>
+</body>
+</html>

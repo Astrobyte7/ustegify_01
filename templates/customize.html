@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Personalise · {{ t.name }} — {{ brand }}{% endblock %}
+{% block content %}
+<div class="wrap narrow">
+  <a class="crumb" href="{{ url_for('dashboard') if p else url_for('choose') }}">← {{ 'My pages' if p else 'All templates' }}</a>
+  <div class="panel">
+    <div class="panel-head">
+      <span class="temoji">{{ t.emoji }}</span>
+      <div>
+        <h1>{{ t.name }}</h1>
+        <p class="mut small">{{ t.tagline }}</p>
+      </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="form">
+      <div class="grid2">
+        <label>Their name
+          <input name="recipient" required maxlength="40" placeholder="e.g. Priya"
+                 value="{{ p.recipient if p else (c.get('recipient','') if c else '') }}"></label>
+        <label>Your name
+          <input name="sender" required maxlength="40" placeholder="e.g. Rahul"
+                 value="{{ p.sender if p else (c.get('sender','') if c else '') }}"></label>
+      </div>
+
+      {% for f in t.fields %}
+        {% set v = c.get(f.key, '') if c else '' %}
+        <label>{{ f.label }}
+          {% if f.type == 'textarea' %}
+            <textarea name="{{ f.key }}" rows="{{ 9 if f.get('big') else 5 }}"
+              placeholder="{{ f.get('ph','') }}" {% if f.get('required') %}required{% endif %}>{{ v }}</textarea>
+          {% elif f.type == 'select' %}
+            <select name="{{ f.key }}">
+              {% for val, lab in f.options %}
+                <option value="{{ val }}" {% if v == val %}selected{% endif %}>{{ lab }}</option>
+              {% endfor %}
+            </select>
+          {% elif f.type == 'date' %}
+            <input type="date" name="{{ f.key }}" value="{{ v }}" {% if f.get('required') %}required{% endif %}>
+          {% elif f.type == 'datetime' %}
+            <input type="datetime-local" name="{{ f.key }}" value="{{ v }}" {% if f.get('required') %}required{% endif %}>
+          {% else %}
+            <input type="{{ f.type }}" name="{{ f.key }}" value="{{ v }}"
+                   placeholder="{{ f.get('ph','') }}" {% if f.get('required') %}required{% endif %}>
+          {% endif %}
+          {% if f.get('hint') %}<span class="mut small" style="font-weight:400">{{ f.hint }}</span>{% endif %}
+        </label>
+      {% endfor %}
+
+      {% if t.get('needs_photo') %}
+      <label>Photo for the puzzle
+        {% if p and p.photo %}<span class="mut small" style="font-weight:400">Leave empty to keep the current photo.</span>{% endif %}
+        <div class="dropzone" id="dropzone">
+          <input type="file" name="photo" id="photoInput" accept=".jpg,.jpeg,.png,.webp"
+                 {% if not p or not p.photo %}required{% endif %}>
+          <div class="dz-empty" id="dzEmpty">
+            <span class="dz-ic">🖼️</span>
+            <b>Tap to choose a photo</b>
+            <span class="mut small" style="font-weight:400">JPG, PNG or WEBP · square-ish works best · max {{ photo_max_mb }}&nbsp;MB</span>
+          </div>
+          <div class="dz-preview" id="dzPreview" hidden>
+            {% if p and p.photo %}
+            <img id="dzImg" src="{{ url_for('static', filename='uploads/' + p.photo) }}" alt="">
+            {% else %}
+            <img id="dzImg" alt="">
+            {% endif %}
+            <div class="dz-meta"><span id="dzName">Current photo</span>
+              <button type="button" class="dz-change" id="dzChange">Change</button></div>
+          </div>
+        </div>
+        <span class="mut small dz-err" id="dzErr" style="font-weight:400;color:var(--err);display:none"></span>
+      </label>
+      {% endif %}
+
+      <label>Secret 6-digit code
+        <div class="pinrow">
+          <input name="pin" id="pin" pattern="\d{6}" maxlength="6" inputmode="numeric"
+                 required placeholder="••••••" value="{{ p.pin if p else (c.get('pin','') if c else '') }}">
+          <button type="button" class="btn ghost" onclick="genPin()">🎲 Random</button>
+        </div>
+        <span class="mut small" style="font-weight:400">This is the key. Share it only with them — it's what makes the page yours alone. Tip: use a date that means something to you both.</span>
+      </label>
+
+      <button class="btn primary big">
+        {% if p %}Save changes{% else %}Create the page →{% endif %}
+      </button>
+    </form>
+  </div>
+</div>
+<script>
+function genPin(){
+  document.getElementById('pin').value = String(Math.floor(100000 + Math.random()*900000));
+}
+
+/* ---- photo dropzone: live preview + client-side size guard ---- */
+(function(){
+  var input = document.getElementById('photoInput');
+  if(!input) return;
+  var MAX_MB = {{ photo_max_mb }};
+  var empty = document.getElementById('dzEmpty');
+  var prev  = document.getElementById('dzPreview');
+  var img   = document.getElementById('dzImg');
+  var nameEl= document.getElementById('dzName');
+  var err   = document.getElementById('dzErr');
+  var change= document.getElementById('dzChange');
+
+  {% if p and p.photo %}
+  empty.hidden = true; prev.hidden = false;   /* show current photo on edit */
+  {% endif %}
+
+  function showErr(msg){ err.textContent = msg; err.style.display = 'block'; }
+  function clearErr(){ err.style.display = 'none'; }
+
+  input.addEventListener('change', function(){
+    clearErr();
+    var f = input.files && input.files[0];
+    if(!f){ return; }
+    if(f.size > MAX_MB*1024*1024){
+      showErr('That photo is ' + (f.size/1048576).toFixed(1) + ' MB — please pick one under ' + MAX_MB + ' MB.');
+      input.value = '';
+      empty.hidden = false; prev.hidden = true;
+      return;
+    }
+    var url = URL.createObjectURL(f);
+    img.src = url;
+    nameEl.textContent = f.name.length > 26 ? f.name.slice(0,24) + '…' : f.name;
+    empty.hidden = true; prev.hidden = false;
+  });
+
+  if(change){
+    change.addEventListener('click', function(e){ e.preventDefault(); input.click(); });
+  }
+})();
+</script>
+{% endblock %}

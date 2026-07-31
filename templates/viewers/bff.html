@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>📜 A certificate for {{ p.recipient }}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📜</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Great+Vibes&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--gold:#c8964e;--gold2:#e7c579;--ink:#5b4a2f;--grape:#7b4fc0}
+body{
+  min-height:100dvh;overflow-x:hidden;font-family:'Outfit',sans-serif;color:var(--ink);text-align:center;
+  padding:calc(34px + env(safe-area-inset-top)) 14px calc(120px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;align-items:center;
+  background:
+    radial-gradient(700px 480px at 50% -8%,rgba(200,150,78,.22),transparent 62%),
+    linear-gradient(168deg,#3a2c52,#241a3a 60%,#1c1330);
+}
+.dust{position:fixed;border-radius:50%;background:#f6e6b8;pointer-events:none;animation:tw 3.2s infinite}
+@keyframes tw{0%,100%{opacity:.1}50%{opacity:.7}}
+.intro{color:#c9b7ee;font-size:.82rem;letter-spacing:.22em;text-transform:uppercase;margin-bottom:14px;font-weight:600}
+
+.cert{position:relative;width:min(94vw,520px);background:
+  linear-gradient(#fff9ee,#f7ecd4);color:var(--ink);border-radius:12px;
+  padding:34px 26px 30px;box-shadow:0 30px 70px rgba(0,0,0,.5);
+  outline:2px solid var(--gold);outline-offset:-10px;overflow:hidden}
+.cert::before{content:'';position:absolute;inset:14px;border:1px solid rgba(200,150,78,.45);border-radius:6px;pointer-events:none}
+.corner{position:absolute;font-size:1.2rem;color:var(--gold);opacity:.8}
+.corner.tl{top:16px;left:18px}.corner.tr{top:16px;right:18px}
+.corner.bl{bottom:16px;left:18px}.corner.br{bottom:16px;right:18px}
+.crest{font-size:2.6rem;margin-bottom:2px}
+.kicker{font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.h{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:clamp(1.8rem,6.6vw,2.5rem);
+  line-height:1.05;margin:2px 0 4px;color:#4a3a22}
+.rule{width:120px;height:2px;margin:8px auto 14px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.awarded{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.05rem;color:#7a6844}
+.name{font-family:'Great Vibes',cursive;font-size:clamp(2.4rem,10vw,3.4rem);color:var(--grape);line-height:1.1;margin:2px 0}
+.title-line{font-family:'Cormorant Garamond',serif;font-size:1.1rem;margin-top:6px}
+.title-line b{color:#b06be0;font-weight:700}
+
+.locked{margin-top:20px}
+.seal-btn{position:relative;width:112px;height:112px;margin:6px auto 0;cursor:pointer;border:none;background:none}
+.ring{position:absolute;inset:0;border-radius:50%;border:2px dashed var(--gold);
+  display:grid;place-items:center;color:var(--gold);font-size:.7rem;font-weight:700;letter-spacing:.1em;
+  animation:sealpulse 1.8s ease-in-out infinite}
+@keyframes sealpulse{0%,100%{box-shadow:0 0 0 0 rgba(200,150,78,.4)}55%{box-shadow:0 0 0 16px rgba(200,150,78,0)}}
+.stamp{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font-size:2rem;color:#5b2b12;
+  background:radial-gradient(circle at 34% 30%,#ffd98a,#c8964e 66%,#9a6a34);
+  box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 -4px 8px rgba(0,0,0,.25);
+  opacity:0;transform:scale(2.4) rotate(-18deg)}
+.seal-btn.stamped .ring{opacity:0}
+.seal-btn.stamped .stamp{animation:slam .45s cubic-bezier(.3,1.4,.5,1) forwards}
+@keyframes slam{0%{opacity:0;transform:scale(2.4) rotate(-18deg)}60%{opacity:1;transform:scale(.9) rotate(4deg)}
+  100%{opacity:1;transform:scale(1) rotate(0)}}
+.tap-hint{margin-top:10px;color:#9a855f;font-size:.9rem}
+
+.reveal{max-height:0;opacity:0;overflow:hidden;transition:max-height .9s ease,opacity .9s ease}
+.reveal.show{max-height:800px;opacity:1}
+.citation{font-family:'Cormorant Garamond',serif;font-size:1.24rem;line-height:1.62;white-space:pre-line;
+  text-align:left;color:#4a3c26;margin-top:6px}
+.since{margin-top:16px;font-size:.86rem;letter-spacing:.06em;color:#9a855f;text-transform:uppercase}
+.sign{display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px;gap:16px}
+.sig{text-align:left}
+.sig .nm{font-family:'Great Vibes',cursive;font-size:1.9rem;color:#4a3a22;line-height:1;border-bottom:1px solid var(--gold);padding-bottom:2px}
+.sig .lb{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:#9a855f;margin-top:4px}
+.wax{font-size:2.2rem}
+.again{margin-top:18px;background:none;border:1px solid var(--gold);color:#8a6a34;
+  padding:9px 20px;border-radius:999px;font-family:'Outfit',sans-serif;cursor:pointer;font-size:.85rem}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div class="intro">{{ p.sender }} has issued you an official document</div>
+
+<div class="cert" id="cert">
+  <span class="corner tl">❧</span><span class="corner tr">❧</span>
+  <span class="corner bl">❧</span><span class="corner br">❧</span>
+  <div class="crest">🏅</div>
+  <div class="kicker">Official Certificate of</div>
+  <div class="h">Best-Friendship</div>
+  <div class="rule"></div>
+  <div class="awarded">This is proudly awarded to</div>
+  <div class="name">{{ p.recipient }}</div>
+  {% if c.title %}<div class="title-line">for services as <b>{{ c.title }}</b></div>{% endif %}
+
+  <div class="locked" id="locked">
+    <button class="seal-btn" id="seal" aria-label="Stamp the seal">
+      <span class="ring">SEAL<br>HERE</span>
+      <span class="stamp">🤝</span>
+    </button>
+    <p class="tap-hint" id="tapHint">Tap the seal to make it official &amp; reveal your citation</p>
+  </div>
+
+  <div class="reveal" id="reveal">
+    <p class="citation">{{ c.message }}</p>
+    {% if c.since %}<div class="since">★ Friends since {{ c.since }} ★</div>{% endif %}
+    <div class="sign">
+      <div class="sig">
+        <div class="nm">{{ p.sender }}</div>
+        <div class="lb">Signed, your best friend</div>
+      </div>
+      <div class="wax">🕊️</div>
+    </div>
+    <button class="again" id="again">Stamp it again 🔁</button>
+  </div>
+</div>
+
+{% include 'viewers/_chrome.html' %}
+<script>
+/* twinkles */
+for(let i=0;i<26;i++){
+  const d=document.createElement('i');
+  d.className='dust';
+  const s=Math.random()*2+1;
+  d.style.width=d.style.height=s+'px';
+  d.style.left=Math.random()*100+'%';d.style.top=Math.random()*100+'%';
+  d.style.animationDelay=Math.random()*3.2+'s';
+  document.body.appendChild(d);
+}
+
+let AC=null;
+function muted(){ try{return localStorage.getItem('ll_mute')==='1'}catch(e){return false} }
+function thunk(){
+  if(muted())return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+    o.type='sine';o.frequency.setValueAtTime(200,t);o.frequency.exponentialRampToValueAtTime(70,t+.18);
+    g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.0001,t+.24);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.26);
+  }catch(e){}
+}
+function buzz(x){ try{navigator.vibrate&&navigator.vibrate(x)}catch(e){} }
+
+const seal=document.getElementById('seal');
+let done=false;
+seal.addEventListener('click',()=>{
+  if(done)return; done=true;
+  seal.classList.add('stamped');
+  thunk(); buzz(30);
+  document.getElementById('tapHint').style.display='none';
+  document.getElementById('cert').animate(
+    [{transform:'translateY(0)'},{transform:'translateY(3px)'},{transform:'translateY(0)'}],{duration:200});
+  setTimeout(()=>{
+    document.getElementById('reveal').classList.add('show');
+    window.confettiBurst && window.confettiBurst(3400);
+  },420);
+});
+
+document.getElementById('again').addEventListener('click',()=>{
+  document.getElementById('reveal').classList.remove('show');
+  seal.classList.remove('stamped');
+  document.getElementById('tapHint').style.display='';
+  done=false;
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>📮 Open when… — for {{ p.recipient }}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📮</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Great+Vibes&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  min-height:100dvh;display:flex;flex-direction:column;align-items:center;
+  font-family:'Outfit',sans-serif;color:#f6ead9;text-align:center;
+  padding:56px 16px 110px;background:#391f11;
+  background-image:radial-gradient(720px 500px at 50% -8%,rgba(255,138,80,.14),transparent 62%),
+                   radial-gradient(520px 400px at 6% 100%,rgba(163,84,46,.18),transparent 60%);
+}
+.pre{font-size:.8rem;letter-spacing:.28em;text-transform:uppercase;color:#c99f7d}
+h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(2.4rem,9vw,3.6rem);
+  color:#ffcf9e;margin:8px 0 2px;text-shadow:0 4px 30px rgba(255,138,80,.35)}
+.sub{color:#c99f7d;font-size:.95rem;max-width:480px}
+.prog{margin:18px 0 26px;display:inline-block;padding:7px 18px;border-radius:999px;
+  border:1px solid rgba(255,207,158,.35);color:#ffcf9e;font-size:.86rem;background:rgba(255,207,158,.07)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;width:min(94vw,660px)}
+.env{position:relative;cursor:pointer;border-radius:12px;aspect-ratio:16/10;
+  filter:drop-shadow(0 14px 30px rgba(0,0,0,.45));transition:transform .2s;
+  opacity:0;transform:translateY(18px);animation:enter .6s forwards}
+@keyframes enter{to{opacity:1;transform:none}}
+.env:hover{transform:translateY(-4px)}
+.env .back{position:absolute;inset:0;border-radius:12px;background:linear-gradient(#f4e3c8,#e6ceab)}
+.env .front{position:absolute;inset:0;border-radius:12px;
+  background:linear-gradient(160deg,#efd9b8 48%,#e2c69d 52%);
+  clip-path:polygon(0 34%,50% 76%,100% 34%,100% 100%,0 100%)}
+.env .flap{position:absolute;inset:0;border-radius:12px;transform-origin:top;z-index:2;
+  background:linear-gradient(200deg,#f8e8cd,#e8d1ac);clip-path:polygon(0 0,100% 0,50% 54%);
+  transition:transform .55s cubic-bezier(.6,.05,.4,1)}
+.env .seal{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:3;
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:.95rem;
+  background:radial-gradient(circle at 34% 30%,#e0654d,#8c2b1e 72%);color:#fff;
+  box-shadow:0 4px 12px rgba(0,0,0,.4);transition:opacity .4s,transform .4s}
+.env .lab{position:absolute;left:10%;right:10%;bottom:12%;z-index:1;color:#6b4a2c;
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.05rem;line-height:1.25}
+.env .lab b{display:block;font-style:normal;font-size:.68rem;letter-spacing:.22em;
+  text-transform:uppercase;color:#a3542e;font-family:'Outfit',sans-serif;margin-bottom:3px}
+.env.opened .flap{transform:rotateX(178deg);z-index:0}
+.env.opened .seal{opacity:0;transform:translate(-50%,-50%) scale(.3)}
+.env.opened{filter:drop-shadow(0 8px 18px rgba(0,0,0,.3)) brightness(.82)}
+.env .tick{position:absolute;right:8px;top:8px;z-index:4;font-size:.9rem;opacity:0;transition:opacity .4s}
+.env.opened .tick{opacity:1}
+
+.read{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;
+  background:rgba(16,8,3,.88);backdrop-filter:blur(9px);opacity:0;pointer-events:none;transition:opacity .5s}
+.read.show{opacity:1;pointer-events:auto}
+.letter{width:min(92vw,520px);max-height:82dvh;overflow:auto;
+  background:linear-gradient(#fdf6e8,#f4e6cb);color:#4a321e;border-radius:16px;
+  padding:38px 30px;box-shadow:0 30px 90px rgba(0,0,0,.7);text-align:left;
+  transform:translateY(24px) scale(.94);transition:transform .5s}
+.read.show .letter{transform:none}
+.letter .when{font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:#a3542e}
+.letter h2{font-family:'Great Vibes',cursive;font-weight:400;font-size:2rem;color:#8c3b2e;margin:6px 0 14px}
+.lbody{font-family:'Cormorant Garamond',serif;font-size:1.32rem;line-height:1.68;white-space:pre-line}
+.lfrom{margin-top:18px;font-family:'Great Vibes',cursive;font-size:1.7rem;color:#8c3b2e;text-align:right}
+.lclose{margin-top:22px;background:none;border:1.5px solid #a3542e;color:#a3542e;
+  padding:9px 22px;border-radius:999px;font-family:'Outfit',sans-serif;font-weight:600;cursor:pointer;font-size:.86rem}
+
+.alldone{position:fixed;left:50%;bottom:70px;transform:translateX(-50%) translateY(30px);z-index:15;
+  width:min(92vw,440px);background:rgba(60,32,12,.95);border:1px solid rgba(255,207,158,.4);
+  border-radius:18px;padding:18px 22px;opacity:0;pointer-events:none;transition:all .8s;
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.15rem;color:#ffe6c8}
+.alldone.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="pre">A whole post office of love, {{ p.recipient }}</div>
+<h1>Open when…</h1>
+<p class="sub">{{ p.sender }} sealed a letter for every mood. Open the one you need right now —
+  or be greedy and open them all. 😄</p>
+<div class="prog" id="prog"></div>
+
+<div class="shelf" id="shelf"></div>
+
+<div class="read" id="read">
+  <div class="letter">
+    <div class="when" id="rwhen"></div>
+    <h2>Dear {{ p.recipient }},</h2>
+    <p class="lbody" id="rbody"></p>
+    <p class="lfrom">— {{ p.sender }} 💌</p>
+    <button class="lclose" id="rclose">Seal it back 💌</button>
+  </div>
+</div>
+
+<div class="alldone" id="alldone">
+  You've opened every last one. The words are yours now —
+  come collect the hugs in person. — {{ p.sender }} 🫂
+</div>
+
+{% include 'viewers/_chrome.html' %}
+<script>
+const LETTERS = {{ c.letters|tojson }}.split('\n')
+  .map(l => l.split('|'))
+  .filter(a => a.length >= 2)
+  .map(a => ({ when: a[0].trim(), msg: a.slice(1).join('|').trim(), opened: false }));
+
+const shelf = document.getElementById('shelf');
+let openedCount = 0;
+
+function prog() {
+  document.getElementById('prog').textContent =
+    openedCount >= LETTERS.length ? 'All ' + LETTERS.length + ' opened 💌'
+    : openedCount + ' of ' + LETTERS.length + ' opened';
+}
+prog();
+
+LETTERS.forEach((L, i) => {
+  const el = document.createElement('div');
+  el.className = 'env';
+  el.style.animationDelay = (.12 + i * .1) + 's';
+  el.innerHTML =
+    '<div class="back"></div><div class="front"></div>' +
+    '<div class="lab"><b>Open when</b><span></span></div>' +
+    '<div class="flap"></div><div class="seal">💝</div><div class="tick">✅</div>';
+  el.querySelector('.lab span').textContent = L.when;
+  el.addEventListener('click', () => {
+    document.getElementById('rwhen').textContent = '✦ Open when ' + L.when + ' ✦';
+    document.getElementById('rbody').textContent = L.msg;
+    document.getElementById('read').classList.add('show');
+    if (!L.opened) {
+      L.opened = true; openedCount++;
+      el.classList.add('opened');
+      prog();
+      if (openedCount === LETTERS.length)
+        setTimeout(() => { window.confettiBurst(3400); document.getElementById('alldone').classList.add('show'); }, 700);
+    }
+  });
+  shelf.appendChild(el);
+});
+
+document.getElementById('rclose').addEventListener('click', () =>
+  document.getElementById('read').classList.remove('show'));
+document.getElementById('read').addEventListener('click', e => {
+  if (e.target.id === 'read') document.getElementById('read').classList.remove('show');
+});
+</script>
+</body>
+</html>

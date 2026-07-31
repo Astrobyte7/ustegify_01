@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🧠 How well do you know {{ p.sender }}?</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Great+Vibes&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;font-family:'Outfit',sans-serif;color:#eafcfc;text-align:center;
+  padding:46px 16px 110px;background:#084240;
+  background-image:radial-gradient(720px 500px at 50% -8%,rgba(14,107,107,.35),transparent 62%),
+                   radial-gradient(520px 400px at 92% 100%,rgba(107,123,255,.14),transparent 60%);
+}
+.pre{font-size:.8rem;letter-spacing:.28em;text-transform:uppercase;color:#7dbdb8}
+h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(2.3rem,8.5vw,3.4rem);
+  color:#9df0e4;margin:8px 0 2px;text-shadow:0 4px 30px rgba(14,107,107,.6)}
+.sub{color:#7dbdb8;font-size:.95rem;margin-bottom:24px}
+.dots{display:flex;gap:8px;justify-content:center;margin-bottom:20px}
+.dot{width:10px;height:10px;border-radius:50%;background:rgba(157,240,228,.2);transition:all .3s}
+.dot.cur{background:#9df0e4;transform:scale(1.3)}
+.dot.ok{background:#5dd6a2}
+.dot.bad{background:#ff8d8d}
+.qcard{width:min(94vw,520px);background:rgba(8,44,42,.8);border:1px solid rgba(157,240,228,.25);
+  border-radius:24px;padding:34px 26px;backdrop-filter:blur(8px);
+  box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.qnum{font-size:.74rem;letter-spacing:.24em;text-transform:uppercase;color:#7dbdb8;margin-bottom:10px}
+.qtext{font-family:'Cormorant Garamond',serif;font-size:1.5rem;line-height:1.4;margin-bottom:24px;min-height:2.6em}
+.opts{display:grid;gap:12px}
+.opt{padding:15px 18px;border-radius:14px;border:1.5px solid rgba(157,240,228,.28);cursor:pointer;
+  background:rgba(255,255,255,.04);color:#eafcfc;font-family:'Outfit',sans-serif;font-size:1rem;
+  text-align:left;transition:all .2s}
+.opt:hover{border-color:#9df0e4;transform:translateX(4px)}
+.opt.right{background:rgba(93,214,162,.22);border-color:#5dd6a2;animation:okp .5s}
+@keyframes okp{40%{transform:scale(1.03)}}
+.opt.wrong{background:rgba(255,141,141,.16);border-color:#ff8d8d;animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.opt.reveal{border-color:#5dd6a2;background:rgba(93,214,162,.14)}
+.opt:disabled{cursor:default}
+
+.result{display:none;width:min(94vw,520px);background:rgba(8,44,42,.85);
+  border:1px solid rgba(157,240,228,.3);border-radius:26px;padding:40px 28px;
+  backdrop-filter:blur(8px);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.result.show{display:block;animation:rise .8s both}
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.95)}to{opacity:1;transform:none}}
+.ringwrap{position:relative;width:150px;height:150px;margin:0 auto 14px}
+.ringwrap svg{transform:rotate(-90deg)}
+.ringbg{fill:none;stroke:rgba(157,240,228,.14);stroke-width:11}
+.ringfg{fill:none;stroke:url(#rg);stroke-width:11;stroke-linecap:round;
+  stroke-dasharray:408;stroke-dashoffset:408;transition:stroke-dashoffset 1.6s cubic-bezier(.3,.8,.3,1)}
+.pct{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:1.9rem;color:#9df0e4}
+.tier{font-family:'Great Vibes',cursive;font-size:2.2rem;color:#ffd9a3;margin:4px 0 2px}
+.score{color:#7dbdb8;font-size:.92rem;margin-bottom:18px}
+.rbody{font-family:'Cormorant Garamond',serif;font-size:1.3rem;line-height:1.62;
+  white-space:pre-line;text-align:left;border-top:1px solid rgba(157,240,228,.2);padding-top:18px}
+.rfrom{margin-top:16px;font-family:'Great Vibes',cursive;font-size:1.8rem;color:#ffb6cc;text-align:right}
+.retry{margin-top:24px;border:none;border-radius:999px;padding:13px 28px;cursor:pointer;
+  font-family:'Outfit',sans-serif;font-weight:700;color:#04201f;font-size:.95rem;
+  background:linear-gradient(120deg,#9df0e4,#5dd6a2)}
+</style>
+</head>
+<body>
+
+<div class="pre">Pop quiz, {{ p.recipient }}!</div>
+<h1>How well do you know {{ p.sender }}?</h1>
+<p class="sub">No googling. No lifelines. Your only phone-a-friend is your heart. 💚</p>
+
+<div class="dots" id="dots"></div>
+
+<div class="qcard" id="qcard">
+  <div class="qnum" id="qnum"></div>
+  <div class="qtext" id="qtext"></div>
+  <div class="opts" id="opts"></div>
+</div>
+
+<div class="result" id="result">
+  <div class="ringwrap">
+    <svg width="150" height="150">
+      <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#9df0e4"/><stop offset="1" stop-color="#5dd6a2"/>
+      </linearGradient></defs>
+      <circle class="ringbg" cx="75" cy="75" r="65"/>
+      <circle class="ringfg" id="ringfg" cx="75" cy="75" r="65"/>
+    </svg>
+    <div class="pct" id="pct">0%</div>
+  </div>
+  <div class="tier" id="tier"></div>
+  <div class="score" id="scoreline"></div>
+  <p class="rbody">{{ c.message }}</p>
+  <p class="rfrom">— {{ p.sender }}</p>
+  <button class="retry" id="retry">Take it again 🔁</button>
+</div>
+
+{% include 'viewers/_chrome.html' %}
+<script>
+const QS = {{ c.questions|tojson }}.split('\n')
+  .map(l => l.split('|').map(s => s.trim()).filter(Boolean))
+  .filter(a => a.length >= 3)
+  .map(a => ({ q: a[0], correct: a[1], opts: a.slice(1) }));
+
+const dots = document.getElementById('dots');
+QS.forEach(() => { const d = document.createElement('span'); d.className = 'dot'; dots.appendChild(d); });
+
+let cur = 0, score = 0, locked = false;
+
+function show() {
+  locked = false;
+  [...dots.children].forEach((d, i) => d.classList.toggle('cur', i === cur));
+  document.getElementById('qnum').textContent = 'Question ' + (cur + 1) + ' of ' + QS.length;
+  document.getElementById('qtext').textContent = QS[cur].q;
+  const box = document.getElementById('opts');
+  box.innerHTML = '';
+  const shuffled = [...QS[cur].opts].sort(() => Math.random() - .5);
+  shuffled.forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = o;
+    b.addEventListener('click', () => pick(b, o));
+    box.appendChild(b);
+  });
+}
+
+function pick(btn, o) {
+  if (locked) return;
+  locked = true;
+  const right = o === QS[cur].correct;
+  const dot = dots.children[cur];
+  document.querySelectorAll('.opt').forEach(b => b.disabled = true);
+  if (right) { score++; btn.classList.add('right'); dot.classList.add('ok'); window.llChime && window.llChime(); }
+  else {
+    btn.classList.add('wrong'); dot.classList.add('bad');
+    document.querySelectorAll('.opt').forEach(b => {
+      if (b.textContent === QS[cur].correct) b.classList.add('reveal');
+    });
+  }
+  setTimeout(() => { cur++; cur < QS.length ? show() : finish(); }, right ? 850 : 1500);
+}
+
+function finish() {
+  document.getElementById('qcard').style.display = 'none';
+  dots.style.display = 'none';
+  const pctv = Math.round(100 * score / QS.length);
+  document.getElementById('scoreline').textContent = score + ' out of ' + QS.length + ' correct';
+  document.getElementById('tier').textContent =
+    pctv >= 80 ? 'Soulmate level 💞' : pctv >= 50 ? 'Pretty darn close 💗' : 'We need more dates 😤💘';
+  document.getElementById('result').classList.add('show');
+  setTimeout(() => {
+    document.getElementById('ringfg').style.strokeDashoffset = 408 - 408 * pctv / 100;
+    let n = 0;
+    const iv = setInterval(() => {
+      n += Math.max(1, Math.round(pctv / 28));
+      if (n >= pctv) { n = pctv; clearInterval(iv); }
+      document.getElementById('pct').textContent = n + '%';
+    }, 40);
+  }, 250);
+  window.confettiBurst(3400);
+}
+
+document.getElementById('retry').addEventListener('click', () => {
+  cur = 0; score = 0;
+  [...dots.children].forEach(d => d.className = 'dot');
+  dots.style.display = 'flex';
+  document.getElementById('result').classList.remove('show');
+  document.getElementById('ringfg').style.strokeDashoffset = 408;
+  document.getElementById('pct').textContent = '0%';
+  document.getElementById('qcard').style.display = 'block';
+  show();
+});
+
+show();
+</script>
+</body>
+</html>

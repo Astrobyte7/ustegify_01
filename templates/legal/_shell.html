@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap narrow legal">
+  <a class="mut small" href="{{ url_for('index') }}">← Back to {{ brand }}</a>
+  <h1 class="serif">{% block legal_title %}{% endblock %}</h1>
+  <p class="mut small updated">Last updated: {{ legal_updated }}</p>
+  {% block legal_body %}{% endblock %}
+  <div class="legal-foot">
+    <p class="mut small">Questions about this page? Write to
+      <a href="mailto:{{ support_email }}">{{ support_email }}</a>.</p>
+    <p class="legal-links">
+      <a href="{{ url_for('terms') }}">Terms</a>
+      <a href="{{ url_for('privacy') }}">Privacy</a>
+      <a href="{{ url_for('refund') }}">Refunds</a>
+      <a href="{{ url_for('contact') }}">Contact</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

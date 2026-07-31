@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Admin — {{ brand }}{% endblock %}
+{% block content %}
+<div class="wrap" style="padding-top:40px">
+  <h1 class="serif" style="font-size:2rem">Business at a glance</h1>
+  <p class="mut small">Visible only to {{ user.email }}.</p>
+
+  <div class="kpis">
+    <div class="kpi"><b>₹{{ '{:,}'.format(stats.revenue) }}</b><span>Revenue (live)</span></div>
+    <div class="kpi"><b>{{ stats.activated }}</b><span>Activated accounts</span></div>
+    <div class="kpi"><b>{{ stats.users }}</b><span>Total sign-ups</span></div>
+    <div class="kpi"><b>{{ stats.pages }}</b><span>Pages created</span></div>
+  </div>
+  {% if stats.test_count %}
+    <p class="mut small">⚙️ {{ stats.test_count }} activation(s) were test-mode (no real money).</p>
+  {% endif %}
+  {% if stats.users %}
+    <p class="mut small">Conversion: {{ (stats.activated / stats.users * 100)|round(1) }}% of sign-ups activate.</p>
+  {% endif %}
+
+  <h2 class="serif" style="margin-top:36px;font-size:1.4rem">Recent activations</h2>
+  <div class="tablewrap">
+    <table class="atable">
+      <tr><th>When</th><th>Customer</th><th>Amount</th><th>Status</th><th>Payment ID</th></tr>
+      {% for r in recent %}
+      <tr>
+        <td>{{ r.created[:16].replace('T',' ') }}</td>
+        <td>{{ r.name or '—' }}<br><span class="mut small">{{ r.email or 'deleted' }}</span></td>
+        <td>₹{{ (r.amount or 0) // 100 }}</td>
+        <td>{% if r.status == 'paid' %}<span class="chip live">● paid</span>
+            {% else %}<span class="chip draft">● test</span>{% endif %}</td>
+        <td class="mono small">{{ r.payment_id or '—' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="mut">No activations yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <h2 class="serif" style="margin-top:36px;font-size:1.4rem">Most popular templates</h2>
+  <div class="tablewrap">
+    <table class="atable">
+      {% for t in by_tpl %}
+      <tr>
+        <td>{{ TEMPLATES[t.template].emoji if t.template in TEMPLATES else '•' }}
+            {{ TEMPLATES[t.template].name if t.template in TEMPLATES else t.template }}</td>
+        <td style="width:60%">
+          <div class="mini"><i style="width:{{ (t.c / by_tpl[0].c * 100)|round }}%"></i></div>
+        </td>
+        <td>{{ t.c }}</td>
+      </tr>
+      {% else %}
+      <tr><td class="mut">No pages yet.</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🎡 Wheel of Love for {{ p.recipient }}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎡</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Great+Vibes&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;font-family:'Outfit',sans-serif;color:#f2ecff;text-align:center;overflow-x:hidden;
+  padding:46px 16px 110px;background:#1e114d;
+  background-image:radial-gradient(720px 500px at 50% -8%,rgba(255,92,141,.16),transparent 62%),
+                   radial-gradient(560px 420px at 92% 100%,rgba(107,123,255,.15),transparent 60%);
+}
+.bulb{position:fixed;width:7px;height:7px;border-radius:50%;background:#ffd9a3;opacity:.25;
+  animation:blink 1.8s infinite;pointer-events:none}
+@keyframes blink{50%{opacity:.85;box-shadow:0 0 12px #ffd9a3}}
+.pre{font-size:.8rem;letter-spacing:.28em;text-transform:uppercase;color:#9a8fc9}
+h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(2.4rem,9vw,3.6rem);
+  color:#ffb6cc;margin:8px 0 2px;text-shadow:0 4px 30px rgba(255,92,141,.4)}
+.sub{color:#9a8fc9;font-size:.95rem;margin-bottom:26px}
+.stage{position:relative;width:min(88vw,400px)}
+.pointer{position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:5;
+  width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;
+  border-top:26px solid #ffd9a3;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+canvas{width:100%;display:block;filter:drop-shadow(0 24px 60px rgba(0,0,0,.55))}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;
+  width:88px;height:88px;border-radius:50%;border:none;cursor:pointer;
+  font-family:'Outfit',sans-serif;font-weight:800;font-size:1rem;color:#3d2205;
+  background:radial-gradient(circle at 34% 30%,#ffe6b0,#c8964e 75%);
+  box-shadow:0 8px 26px rgba(0,0,0,.5), inset 0 -4px 10px rgba(0,0,0,.25);
+  transition:transform .15s}
+.hub:hover{transform:translate(-50%,-50%) scale(1.06)}
+.hub:disabled{opacity:.7;cursor:default}
+.spins{margin-top:18px;color:#9a8fc9;font-size:.86rem}
+.note{margin-top:20px;width:min(92vw,440px);background:rgba(30,20,60,.7);
+  border:1px dashed rgba(238,201,138,.35);border-radius:16px;padding:14px 18px;
+  font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.08rem;color:#e3d8ff}
+
+.win{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;
+  background:rgba(8,5,22,.88);backdrop-filter:blur(9px);opacity:0;pointer-events:none;transition:opacity .6s}
+.win.show{opacity:1;pointer-events:auto}
+.wcard{width:min(92vw,460px);background:rgba(30,18,58,.96);border:1px solid rgba(238,201,138,.4);
+  border-radius:26px;padding:40px 28px;box-shadow:0 30px 90px rgba(0,0,0,.7);
+  transform:translateY(24px) scale(.92);transition:transform .6s}
+.win.show .wcard{transform:none}
+.wcard .big{font-size:2.6rem}
+.wcard .lab{font-size:.8rem;letter-spacing:.24em;text-transform:uppercase;color:#eec98a;margin:10px 0 6px}
+.wcard .prize{font-family:'Cormorant Garamond',serif;font-size:1.7rem;line-height:1.4;color:#fff}
+.wcard .again{margin-top:26px;border:none;border-radius:999px;padding:13px 28px;cursor:pointer;
+  font-family:'Outfit',sans-serif;font-weight:700;color:#fff;font-size:.95rem;
+  background:linear-gradient(120deg,#ff5c8d,#c86bff);box-shadow:0 10px 28px rgba(255,92,141,.4)}
+</style>
+</head>
+<body>
+
+<div class="pre">Step right up, {{ p.recipient }}!</div>
+<h1>The Wheel of Love</h1>
+<p class="sub">{{ p.sender }} loaded it with real prizes. Spin — fate does the rest. 🎪</p>
+
+<div class="stage">
+  <div class="pointer"></div>
+  <canvas id="wheel" width="720" height="720"></canvas>
+  <button class="hub" id="spin">SPIN</button>
+</div>
+<div class="spins" id="spins">Prizes are unlimited. Spin as many times as you like.</div>
+{% if c.note %}<div class="note">“{{ c.note }}” — {{ p.sender }}</div>{% endif %}
+
+<div class="win" id="win">
+  <div class="wcard">
+    <div class="big">🎉</div>
+    <div class="lab">✦ Destiny says ✦</div>
+    <div class="prize" id="prize"></div>
+    <button class="again" id="again">Spin again 🎡</button>
+  </div>
+</div>
+
+{% include 'viewers/_chrome.html' %}
+<script>
+let ITEMS = {{ c.prizes|tojson }}.split('\n').map(s => s.trim()).filter(Boolean);
+if (ITEMS.length === 1) ITEMS = [ITEMS[0], ITEMS[0]];
+const COLS = ['#ff5c8d','#6b7bff','#eec98a','#c86bff','#5dd6a2','#ff8a75','#4dd0e1','#ffd166'];
+const cv = document.getElementById('wheel'), ctx = cv.getContext('2d');
+const N = ITEMS.length, SEG = Math.PI * 2 / N, R = 350, CX = 360, CY = 360;
+let rot = -Math.PI / 2 - SEG / 2, spinning = false, spins = 0;
+
+function draw() {
+  ctx.clearRect(0, 0, 720, 720);
+  ctx.save(); ctx.translate(CX, CY); ctx.rotate(rot);
+  for (let i = 0; i < N; i++) {
+    const a0 = i * SEG, a1 = a0 + SEG;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, a0, a1); ctx.closePath();
+    ctx.fillStyle = COLS[i % COLS.length]; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.save(); ctx.rotate(a0 + SEG / 2);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#fff';
+    ctx.font = '700 24px Outfit, sans-serif';
+    ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 6;
+    let label = ITEMS[i]; if (label.length > 20) label = label.slice(0, 19) + '…';
+    ctx.fillText(label, R - 26, 9);
+    ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(0, 0, R + 6, 0, Math.PI * 2);
+  ctx.strokeStyle = '#eec98a'; ctx.lineWidth = 10; ctx.stroke();
+  ctx.restore();
+}
+draw();
+
+function spin() {
+  if (spinning) return;
+  spinning = true;
+  document.getElementById('spin').disabled = true;
+  const target = rot + (5 + Math.random() * 3) * Math.PI * 2 + Math.random() * Math.PI * 2;
+  const t0 = performance.now(), dur = 4300, from = rot;
+  (function frame(t) {
+    const k = Math.min(1, (t - t0) / dur);
+    const ease = 1 - Math.pow(1 - k, 3);
+    rot = from + (target - from) * ease;
+    draw();
+    if (k < 1) requestAnimationFrame(frame);
+    else {
+      spinning = false;
+      document.getElementById('spin').disabled = false;
+      /* pointer sits at top (-90°): find segment under it */
+      const norm = ((-Math.PI / 2 - rot) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      const idx = Math.floor(norm / SEG) % N;
+      spins++;
+      document.getElementById('spins').textContent =
+        'Spin #' + spins + ' — the wheel never lies. 🎪';
+      document.getElementById('prize').textContent = ITEMS[idx];
+      document.getElementById('win').classList.add('show');
+      window.confettiBurst(3000);
+    }
+  })(t0);
+}
+document.getElementById('spin').addEventListener('click', spin);
+document.getElementById('again').addEventListener('click', () => {
+  document.getElementById('win').classList.remove('show');
+  setTimeout(spin, 350);
+});
+
+/* carnival bulbs */
+for (let i = 0; i < 18; i++) {
+  const b = document.createElement('i');
+  b.className = 'bulb';
+  b.style.left = Math.random() * 100 + '%';
+  b.style.top = Math.random() * 100 + '%';
+  b.style.animationDelay = Math.random() * 1.8 + 's';
+  document.body.appendChild(b);
+}
+</script>
+</body>
+</html>

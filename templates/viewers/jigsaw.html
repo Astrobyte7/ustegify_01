@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🧩 A puzzle for {{ p.recipient }}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Great+Vibes&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;font-family:'Outfit',sans-serif;color:#6a3b5e;text-align:center;
+  padding:calc(40px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom));
+  background:linear-gradient(162deg,#fff3e6 0%,#ffe1ec 52%,#e7f1ff 100%);
+}
+.pre{font-size:.8rem;letter-spacing:.24em;text-transform:uppercase;color:#b07f99;font-weight:600}
+h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(2.3rem,8.5vw,3.2rem);
+  color:#ff5c8d;margin:4px 0 2px}
+.sub{color:#9a6a86;font-size:.96rem;margin-bottom:18px;max-width:430px}
+.hud{display:flex;gap:9px;align-items:center;margin-bottom:14px;flex-wrap:wrap;justify-content:center}
+.hud .stat{padding:7px 14px;border-radius:999px;border:1px solid rgba(255,92,141,.3);
+  font-size:.84rem;color:#c23b6d;background:rgba(255,255,255,.6);font-weight:600}
+.hud button{padding:7px 14px;border-radius:999px;border:1px solid rgba(255,92,141,.4);cursor:pointer;
+  font-family:'Outfit',sans-serif;font-size:.84rem;color:#c23b6d;background:rgba(255,255,255,.55);
+  font-weight:600;touch-action:manipulation}
+.hud button:active{transform:scale(.95)}
+.board{
+  position:relative;width:min(90vw,430px);aspect-ratio:1;border-radius:18px;padding:6px;
+  background:rgba(255,255,255,.65);border:1px solid rgba(255,92,141,.28);
+  box-shadow:0 24px 60px rgba(180,90,130,.28);
+  display:grid;gap:6px;transition:gap .5s,padding .5s;touch-action:manipulation;
+}
+.board.solved{gap:0;padding:0;border-color:#5dd6a2;box-shadow:0 0 60px rgba(93,214,162,.5)}
+.tile{border-radius:10px;background-size:calc(var(--g)*100%) calc(var(--g)*100%);
+  background-repeat:no-repeat;cursor:pointer;position:relative;
+  transition:transform .16s,outline .16s,border-radius .5s;
+  outline:3px solid transparent;outline-offset:-3px;touch-action:manipulation}
+.tile:active{transform:scale(.96)}
+.tile.sel{outline-color:#eec98a;transform:scale(.93);z-index:2;
+  box-shadow:0 8px 20px rgba(238,201,138,.55)}
+.tile.ok::after{content:'✓';position:absolute;right:5px;bottom:3px;font-size:.7rem;font-weight:800;
+  color:#fff;background:#2fbf80;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;
+  box-shadow:0 2px 6px rgba(0,0,0,.25);opacity:.9}
+.board.solved .tile{border-radius:0;cursor:default;transform:none}
+.board.solved .tile.ok::after{opacity:0}
+.peekimg{position:absolute;inset:6px;border-radius:12px;background-size:cover;background-position:center;
+  opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}
+.peekimg.on{opacity:1}
+
+.overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;
+  background:rgba(255,240,247,.78);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .6s}
+.overlay.show{opacity:1;pointer-events:auto}
+.rcard{width:min(92vw,520px);background:#fff;border:3px solid #ffdfec;
+  border-radius:24px;padding:36px 30px;box-shadow:0 30px 80px rgba(180,90,130,.35);
+  transform:translateY(24px) scale(.95);transition:transform .6s;max-height:86dvh;overflow:auto}
+.overlay.show .rcard{transform:none}
+.rcard .big{font-size:2.6rem}
+.rcard h2{font-family:'Great Vibes',cursive;font-weight:400;font-size:2.3rem;color:#ff5c8d;margin:6px 0 4px}
+.rcard .score{color:#9a6a86;font-size:.9rem;margin:0 0 16px;font-weight:600}
+.rcard .body{font-family:'Cormorant Garamond',serif;font-size:1.35rem;line-height:1.65;
+  white-space:pre-line;text-align:left;color:#5b3b52}
+.rcard .from{margin-top:20px;font-family:'Great Vibes',cursive;font-size:1.9rem;color:#ff85ab;text-align:right}
+.rcard .again{margin-top:22px;background:linear-gradient(120deg,#ff7eb0,#ff5c9a);border:none;color:#fff;
+  padding:11px 24px;border-radius:999px;font-family:'Outfit',sans-serif;cursor:pointer;font-size:.92rem;font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="pre">{{ p.sender }} hid a message for you</div>
+<h1>Solve us, {{ p.recipient }}</h1>
+<p class="sub">Tap two pieces to swap them. A ✓ marks a piece in its right place — line them all up to unlock the secret.</p>
+
+<div class="hud">
+  <span class="stat" id="moves">0 moves</span>
+  <span class="stat" id="timer">0:00</span>
+  <span class="stat" id="prog">0/0 in place</span>
+  <button id="peek">👀 Hold to peek</button>
+  <button id="shuffle">🔀 Shuffle</button>
+</div>
+
+<div class="board" id="board">
+  <div class="peekimg" id="peekimg"></div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="rcard">
+    <div class="big">🧩✨</div>
+    <h2>You completed us</h2>
+    <p class="score" id="score"></p>
+    <p class="body">{{ c.message }}</p>
+    <p class="from">— {{ p.sender }}</p>
+    <button class="again" id="again">Play again 🔁</button>
+  </div>
+</div>
+
+{% include 'viewers/_chrome.html' %}
+<script>
+const G = parseInt({{ (c.grid or '3')|tojson }}, 10) || 3;
+
+{% if p.photo %}
+const IMG = {{ url_for('static', filename='uploads/' + p.photo)|tojson }};
+{% else %}
+const IMG = {{ url_for('static', filename='demo/couple.jpg')|tojson }};
+{% endif %}
+
+const board = document.getElementById('board');
+const peekimg = document.getElementById('peekimg');
+board.style.setProperty('--g', G);
+board.style.gridTemplateColumns = `repeat(${G},1fr)`;
+peekimg.style.backgroundImage = `url("${IMG}")`;
+
+let order = [], sel = -1, moves = 0, solvedFlag = false, tiles = [];
+let startT = 0, timerInt = null;
+
+function fmt(ms){ const s = Math.floor(ms/1000); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+function startTimer(){
+  if (startT) return;
+  startT = Date.now();
+  timerInt = setInterval(() => { document.getElementById('timer').textContent = fmt(Date.now()-startT); }, 500);
+}
+function stopTimer(){ if (timerInt) { clearInterval(timerInt); timerInt = null; } }
+
+function buildTiles() {
+  tiles.forEach(t => t.remove());
+  tiles = [];
+  for (let i = 0; i < G * G; i++) {
+    const t = document.createElement('div');
+    t.className = 'tile';
+    t.style.backgroundImage = `url("${IMG}")`;
+    t.addEventListener('click', () => tap(i));
+    board.appendChild(t);
+    tiles.push(t);
+  }
+}
+function paint() {
+  let correct = 0;
+  tiles.forEach((t, slot) => {
+    const piece = order[slot];
+    const x = piece % G, y = Math.floor(piece / G);
+    t.style.backgroundPosition = `${x * 100 / (G - 1)}% ${y * 100 / (G - 1)}%`;
+    const ok = piece === slot;
+    t.classList.toggle('ok', ok);
+    if (ok) correct++;
+  });
+  document.getElementById('prog').textContent = correct + '/' + (G*G) + ' in place';
+  return correct;
+}
+function shuffle() {
+  order = [...Array(G * G).keys()];
+  do {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.random() * (i + 1) | 0;
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+  } while (order.every((v, i) => v === i));
+  sel = -1; moves = 0; solvedFlag = false;
+  board.classList.remove('solved');
+  document.getElementById('moves').textContent = '0 moves';
+  stopTimer(); startT = 0; document.getElementById('timer').textContent = '0:00';
+  paint();
+}
+function tap(slot) {
+  if (solvedFlag) return;
+  startTimer();
+  if (sel === -1) { sel = slot; tiles[slot].classList.add('sel'); return; }
+  if (sel === slot) { tiles[slot].classList.remove('sel'); sel = -1; return; }
+  [order[sel], order[slot]] = [order[slot], order[sel]];
+  tiles[sel].classList.remove('sel'); sel = -1;
+  moves++;
+  document.getElementById('moves').textContent = moves + ' move' + (moves === 1 ? '' : 's');
+  const correct = paint();
+  if (correct === G * G) solved();
+}
+function solved() {
+  solvedFlag = true;
+  stopTimer();
+  board.classList.add('solved');
+  const secs = startT ? fmt(Date.now() - startT) : '0:00';
+  document.getElementById('score').textContent =
+    `Solved in ${moves} move${moves === 1 ? '' : 's'} · ${secs} ⏱️`;
+  window.confettiBurst && window.confettiBurst(3400);
+  setTimeout(() => document.getElementById('overlay').classList.add('show'), 900);
+}
+
+/* peek: hold to view the finished photo */
+const peekBtn = document.getElementById('peek');
+const showPeek = on => peekimg.classList.toggle('on', on);
+['pointerdown', 'touchstart'].forEach(e => peekBtn.addEventListener(e, ev => { ev.preventDefault(); showPeek(true); }));
+['pointerup', 'pointerleave', 'touchend', 'touchcancel'].forEach(e => peekBtn.addEventListener(e, () => showPeek(false)));
+
+document.getElementById('shuffle').addEventListener('click', shuffle);
+document.getElementById('again').addEventListener('click', () => {
+  document.getElementById('overlay').classList.remove('show');
+  shuffle();
+});
+
+buildTiles();
+shuffle();
+</script>
+</body>
+</html>

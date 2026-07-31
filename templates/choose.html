@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Choose a template — {{ brand }}{% endblock %}
+{% block content %}
+<section style="padding-top:56px">
+  <div class="wrap">
+    <span class="eyebrow">Step 1 of 3</span>
+    <h2>Pick the perfect surprise</h2>
+    <p class="sub">Not sure? Open a live demo first — it's exactly what your partner will experience.</p>
+
+    {% for ck, cinfo in CATEGORIES.items() %}
+    <div class="cat-head">
+      <span class="cat-emoji">{{ cinfo[0] }}</span>
+      <h3>{{ cinfo[1] }}</h3>
+      <span class="cat-line"></span>
+    </div>
+    <div class="tgrid">
+      {% for key, t in TEMPLATES.items() if t.cat == ck %}
+      <article class="tcard">
+        <div class="thumb" style="background:{{ t.thumb }}">{{ t.emoji }}
+          {% if t.get('new') %}<span class="newtag">NEW</span>{% endif %}
+        </div>
+        <div class="tbody">
+          <h3>{{ t.name }}</h3>
+          <p>{{ t.tagline }}</p>
+          <div class="tlinks">
+            <a class="btn ghost" href="{{ url_for('demo', tkey=key) }}" target="_blank">▶ Demo</a>
+            <a class="btn primary" href="{{ url_for('create', tkey=key) }}">Personalise →</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

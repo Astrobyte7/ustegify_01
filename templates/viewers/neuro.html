@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🧠 Love, biochemically — {{ p.recipient }}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=IBM+Plex+Mono:wght@400;600&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  min-height:100dvh;overflow-x:hidden;font-family:'Outfit',sans-serif;color:#e8dcf0;text-align:center;
+  padding:calc(28px + env(safe-area-inset-top)) 14px calc(120px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;align-items:center;
+  background:
+    radial-gradient(780px 560px at 50% 4%,rgba(150,90,230,.20),transparent 62%),
+    radial-gradient(680px 520px at 88% 92%,rgba(255,130,190,.14),transparent 60%),
+    linear-gradient(180deg,#17092a,#120620 58%,#0a0414);
+}
+.pre{font-size:.74rem;letter-spacing:.26em;text-transform:uppercase;color:#a98fd0;font-weight:600}
+h1{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:clamp(1.6rem,6.2vw,2.2rem);
+  color:#f7edff;margin:6px 0 2px;letter-spacing:1px}
+.tip{color:#a98fd0;font-size:.9rem;margin:8px 0 2px;max-width:450px}
+.stat{display:inline-block;margin-top:12px;padding:8px 16px;border-radius:999px;
+  border:1px solid rgba(190,150,240,.3);background:rgba(40,18,64,.55);
+  font-size:.85rem;color:#e8dcf0;font-weight:600}
+
+.synapse{position:relative;width:min(96vw,470px);margin:16px auto 0}
+svg{display:block;width:100%;overflow:visible}
+.mem{stroke-width:7;stroke-linecap:round;fill:none}
+.cleftlbl{font-family:'IBM Plex Mono',monospace;font-size:10px;fill:#a98fd0;letter-spacing:.5px}
+.ves{cursor:pointer;transition:transform .2s}
+.ves:active{transform:scale(.9)}
+.ves .core{transition:opacity .4s}
+.ves .lab{font-family:'IBM Plex Mono',monospace;font-size:10px;text-anchor:middle;
+  fill:#f0e4fa;pointer-events:none;font-weight:600}
+.ves.done .core{opacity:.25}
+.ves .tick{font-size:15px;text-anchor:middle;opacity:0;transition:opacity .4s;pointer-events:none}
+.ves.done .tick{opacity:1}
+.recep{transition:fill .5s,filter .5s}
+.axon{stroke:#3d2359;stroke-width:9;fill:none;stroke-linecap:round}
+.spike{stroke:#ffd76e;stroke-width:4;fill:none;stroke-linecap:round;opacity:0}
+
+.mol{position:absolute;border-radius:50%;pointer-events:none;z-index:5}
+
+.panel{width:min(96vw,470px);margin:18px auto 0;padding:16px;border-radius:16px;text-align:left;
+  background:rgba(34,16,56,.6);border:1px solid rgba(190,150,240,.24);
+  opacity:0;max-height:0;overflow:hidden;transition:opacity .5s,max-height .5s,padding .5s}
+.panel.on{opacity:1;max-height:420px}
+.panel .nm{font-family:'IBM Plex Mono',monospace;font-size:1.05rem;font-weight:600;color:#f7edff}
+.panel .chem{font-family:'IBM Plex Mono',monospace;font-size:.76rem;color:#a98fd0;margin-top:2px}
+.panel .sci{font-size:.84rem;line-height:1.5;color:#c8b3e0;margin:10px 0 12px;
+  padding-bottom:12px;border-bottom:1px solid rgba(190,150,240,.18)}
+.panel .yours{font-family:'Cormorant Garamond',serif;font-size:1.28rem;line-height:1.5;color:#f2e8fa}
+.panel .yours span{display:block;font-family:'Outfit',sans-serif;font-size:.68rem;
+  letter-spacing:.2em;text-transform:uppercase;color:#a98fd0;margin-bottom:5px}
+
+.overlay{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;
+  background:rgba(8,4,18,.9);backdrop-filter:blur(9px);opacity:0;pointer-events:none;transition:opacity .8s}
+.overlay.show{opacity:1;pointer-events:auto}
+.card{width:min(93vw,520px);background:linear-gradient(#281145,#180a2c);
+  border:1px solid rgba(190,150,240,.32);border-radius:22px;padding:34px 28px 30px;
+  box-shadow:0 30px 80px rgba(0,0,0,.75);transform:translateY(22px) scale(.95);
+  transition:transform .8s;max-height:86dvh;overflow:auto}
+.overlay.show .card{transform:none}
+.card .big{font-size:2.4rem}
+.card h2{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:1.2rem;color:#f7edff;
+  margin:8px 0 14px;letter-spacing:.5px}
+.card .body{font-family:'Cormorant Garamond',serif;font-size:1.3rem;line-height:1.66;
+  white-space:pre-line;text-align:left;color:#eaddf6}
+.card .from{margin-top:20px;font-family:'IBM Plex Mono',monospace;font-size:1rem;color:#d69ae8;text-align:right}
+.again{margin-top:20px;background:none;border:1px solid rgba(190,150,240,.4);color:#e8dcf0;
+  padding:10px 22px;border-radius:999px;font-family:'Outfit',sans-serif;cursor:pointer;font-size:.88rem}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div class="pre">{{ p.sender }} · neurochemistry unit</div>
+<h1>LOVE, BIOCHEMICALLY</h1>
+<p class="tip" id="tip">One synapse, four vesicles. <b>Tap each</b> to release it across the cleft. 🧠</p>
+<span class="stat" id="prog">0 of 4 released</span>
+
+<div class="synapse" id="synapse">
+  <svg id="syn" viewBox="0 0 470 330" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="pre" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#4a2a72"/><stop offset="1" stop-color="#33194f"/>
+      </linearGradient>
+      <linearGradient id="post" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2d1848"/><stop offset="1" stop-color="#42226b"/>
+      </linearGradient>
+    </defs>
+
+    <!-- axon + presynaptic terminal -->
+    <path class="axon" d="M 18 34 L 120 34"></path>
+    <path class="spike" id="spike" d="M 18 34 L 120 34"></path>
+    <path d="M 110 12 H 430 A 16 16 0 0 1 446 28 V 118 A 16 16 0 0 1 430 134 H 110 A 16 16 0 0 1 94 118 V 28 A 16 16 0 0 1 110 12 Z"
+          fill="url(#pre)" stroke="#6b42a0" stroke-width="2"></path>
+    <text class="cleftlbl" x="112" y="30">PRESYNAPTIC TERMINAL</text>
+
+    <!-- synaptic cleft -->
+    <text class="cleftlbl" x="112" y="166">SYNAPTIC CLEFT  ~20–40 nm</text>
+    <line x1="94" y1="176" x2="446" y2="176" stroke="rgba(190,150,240,.18)" stroke-dasharray="4 6"></line>
+
+    <!-- postsynaptic membrane -->
+    <path d="M 110 196 H 430 A 16 16 0 0 1 446 212 V 300 A 16 16 0 0 1 430 316 H 110 A 16 16 0 0 1 94 300 V 212 A 16 16 0 0 1 110 196 Z"
+          fill="url(#post)" stroke="#6b42a0" stroke-width="2"></path>
+    <text class="cleftlbl" x="112" y="310">POSTSYNAPTIC NEURON</text>
+
+    <g id="receptors"></g>
+    <g id="vesicles"></g>
+  </svg>
+</div>
+
+<div class="panel" id="panel">
+  <div class="nm" id="pnm"></div>
+  <div class="chem" id="pchem"></div>
+  <div class="sci" id="psci"></div>
+  <div class="yours"><span>What sets it off</span><em id="pyours"></em></div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="big">🧠⚡</div>
+    <h2>Action potential propagated</h2>
+    <p class="body">{{ c.message }}</p>
+    <p class="from">— {{ p.sender }}</p>
+    <button class="again" id="again">Reset the synapse ↺</button>
+  </div>
+</div>
+
+{% include 'viewers/_chrome.html' %}
+<script>
+/* ---------- four real signalling molecules ---------- */
+const NT = [
+  { key:'dopamine', short:'DA', name:'Dopamine', col:'#ffd76e',
+    chem:'C₈H₁₁NO₂ · catecholamine · 153.18 g/mol',
+    sci:'Made from tyrosine via L-DOPA. The mesolimbic pathway runs from the ventral tegmental area to the nucleus accumbens — it does not code for pleasure so much as for <b>wanting</b>: anticipation, pursuit, the pull toward a reward.',
+    yours: {{ c.dopamine|tojson }} },
+  { key:'oxytocin', short:'OT', name:'Oxytocin', col:'#7ce0c0',
+    chem:'C₄₃H₆₆N₁₂O₁₂S₂ · nonapeptide (9 aa) · 1007.19 g/mol',
+    sci:'A nine-amino-acid peptide built in the hypothalamus and released from the posterior pituitary. Unlike the others it is a hormone as well as a transmitter — it underwrites <b>pair bonding</b>, trust and the calm of being known.',
+    yours: {{ c.oxytocin|tojson }} },
+  { key:'serotonin', short:'5-HT', name:'Serotonin', col:'#8ab6ff',
+    chem:'C₁₀H₁₂N₂O · 5-hydroxytryptamine · 176.22 g/mol',
+    sci:'Synthesised from tryptophan, with cell bodies clustered in the raphe nuclei of the brainstem. It modulates mood, sleep and satiety — less a spike than a <b>baseline</b>, the steadiness underneath everything else.',
+    yours: {{ c.serotonin|tojson }} },
+  { key:'norepinephrine', short:'NE', name:'Norepinephrine', col:'#ff8fb1',
+    chem:'C₈H₁₁NO₃ · catecholamine · 169.18 g/mol',
+    sci:'One enzymatic step downstream of dopamine, produced in the locus coeruleus. It drives arousal and vigilance — the widened pupils, the quickened pulse, the sudden narrowing of attention onto one person in a room.',
+    yours: {{ c.norepinephrine|tojson }} }
+];
+
+const SVG = 'http://www.w3.org/2000/svg';
+const vesG = document.getElementById('vesicles');
+const recG = document.getElementById('receptors');
+const synEl = document.getElementById('synapse');
+let released = 0;
+
+NT.forEach((nt, i) => {
+  const x = 148 + i * 88, vy = 78, ry = 200;
+
+  /* receptor on the postsynaptic membrane */
+  const r = document.createElementNS(SVG, 'path');
+  r.setAttribute('class', 'recep');
+  r.setAttribute('d', `M ${x - 16} ${ry} q 4 -16 16 -16 q 12 0 16 16 z`);
+  r.setAttribute('fill', '#3d2359');
+  r.setAttribute('stroke', 'rgba(190,150,240,.35)');
+  r.dataset.i = i;
+  recG.appendChild(r);
+
+  /* vesicle */
+  const g = document.createElementNS(SVG, 'g');
+  g.setAttribute('class', 'ves');
+  const hit = document.createElementNS(SVG, 'circle');
+  hit.setAttribute('cx', x); hit.setAttribute('cy', vy); hit.setAttribute('r', 40);
+  hit.setAttribute('fill', '#fff'); hit.setAttribute('fill-opacity', '0');
+  g.appendChild(hit);
+  const c = document.createElementNS(SVG, 'circle');
+  c.setAttribute('class', 'core');
+  c.setAttribute('cx', x); c.setAttribute('cy', vy); c.setAttribute('r', 27);
+  c.setAttribute('fill', nt.col); c.setAttribute('fill-opacity', '.9');
+  g.appendChild(c);
+  const t = document.createElementNS(SVG, 'text');
+  t.setAttribute('class', 'lab');
+  t.setAttribute('x', x); t.setAttribute('y', vy + 4);
+  t.setAttribute('fill', '#2a1140');
+  t.textContent = nt.short;
+  g.appendChild(t);
+  const tick = document.createElementNS(SVG, 'text');
+  tick.setAttribute('class', 'tick');
+  tick.setAttribute('x', x); tick.setAttribute('y', vy + 6);
+  tick.setAttribute('fill', '#fff');
+  tick.textContent = '✓';
+  g.appendChild(tick);
+
+  g.addEventListener('click', () => fire(i, g, r, x, vy, ry, nt));
+  vesG.appendChild(g);
+});
+
+function fire(i, g, recep, x, vy, ry, nt) {
+  showPanel(nt);
+  if (g.classList.contains('done')) return;
+  g.classList.add('done');
+  released++;
+  document.getElementById('prog').textContent = released + ' of 4 released';
+  try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
+  window.llChime && window.llChime();
+
+  /* molecules diffusing across the cleft */
+  const box = synEl.getBoundingClientRect();
+  const sx = box.width / 470;
+  for (let k = 0; k < 9; k++) {
+    const m = document.createElement('div');
+    const sz = 5 + Math.random() * 4;
+    m.className = 'mol';
+    m.style.cssText = `left:${(x - 4) * sx}px;top:${(vy + 22) * sx}px;width:${sz}px;height:${sz}px;background:${nt.col}`;
+    synEl.appendChild(m);
+    const dx = (Math.random() - .5) * 34 * sx;
+    const dy = (ry - vy - 24) * sx;
+    m.animate([{ transform: 'translate(0,0)', opacity: 0 },
+               { opacity: 1, offset: .15 },
+               { transform: `translate(${dx}px,${dy}px)`, opacity: 0 }],
+      { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.4,.1,.6,1)' })
+      .onfinish = () => m.remove();
+  }
+  setTimeout(() => {
+    recep.setAttribute('fill', nt.col);
+    recep.style.filter = 'drop-shadow(0 0 8px ' + nt.col + ')';
+  }, 780);
+
+  if (released === 4) setTimeout(finish, 1200);
+}
+
+function showPanel(nt) {
+  document.getElementById('pnm').textContent = nt.name;
+  document.getElementById('pchem').textContent = nt.chem;
+  document.getElementById('psci').innerHTML = nt.sci;
+  document.getElementById('pyours').textContent = nt.yours;
+  document.getElementById('panel').classList.add('on');
+}
+
+function finish() {
+  document.getElementById('tip').innerHTML = 'Threshold reached — the neuron fires. ⚡';
+  const spike = document.getElementById('spike');
+  spike.style.opacity = 1;
+  spike.animate([{ strokeDasharray: '4 200', strokeDashoffset: 200 },
+                 { strokeDasharray: '4 200', strokeDashoffset: -100 }],
+    { duration: 900, iterations: 2 });
+  setTimeout(() => {
+    window.confettiBurst && window.confettiBurst(3400);
+    document.getElementById('overlay').classList.add('show');
+  }, 1100);
+}
+
+document.getElementById('again').addEventListener('click', () => {
+  document.getElementById('overlay').classList.remove('show');
+  document.querySelectorAll('.ves').forEach(v => v.classList.remove('done'));
+  document.querySelectorAll('.recep').forEach(r => {
+    r.setAttribute('fill', '#3d2359'); r.style.filter = '';
+  });
+  document.getElementById('panel').classList.remove('on');
+  document.getElementById('spike').style.opacity = 0;
+  released = 0;
+  document.getElementById('prog').textContent = '0 of 4 released';
+  document.getElementById('tip').innerHTML =
+    'One synapse, four vesicles. <b>Tap each</b> to release it across the cleft. 🧠';
+});
+</script>
+</body>
+</html>

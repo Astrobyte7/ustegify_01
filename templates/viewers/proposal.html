@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>💍 A question for {{ p.recipient }}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💍</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Great+Vibes&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;font-family:'Outfit',sans-serif;color:#ffeef4;text-align:center;overflow:hidden;
+  padding:40px 18px 100px;background:#410a1f;
+  background-image:radial-gradient(760px 520px at 50% -8%,rgba(255,60,110,.22),transparent 62%),
+                   radial-gradient(560px 420px at 8% 100%,rgba(140,29,63,.35),transparent 60%);
+}
+.petal{position:fixed;top:-30px;font-size:18px;opacity:.8;animation:fall linear forwards;pointer-events:none;z-index:1}
+@keyframes fall{to{transform:translateY(112vh) rotate(340deg);opacity:.15}}
+.pre{font-size:.8rem;letter-spacing:.28em;text-transform:uppercase;color:#d98aa5;animation:fadein 1s both}
+h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(2.2rem,8.5vw,3.8rem);
+  color:#ffb6cc;line-height:1.25;max-width:640px;margin:10px 0 6px;
+  text-shadow:0 4px 34px rgba(255,60,110,.45);animation:fadein 1s .25s both}
+.sub{color:#d98aa5;font-size:1rem;animation:fadein 1s .5s both}
+@keyframes fadein{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.btns{display:flex;gap:22px;align-items:center;justify-content:center;margin-top:40px;
+  min-height:90px;animation:fadein 1s .7s both}
+.yes,.no{border:none;border-radius:999px;cursor:pointer;font-family:'Outfit',sans-serif;
+  font-weight:800;transition:transform .2s;padding:18px 44px;font-size:1.15rem}
+.yes{color:#fff;background:linear-gradient(120deg,#ff3c6e,#ff7ab0);
+  box-shadow:0 14px 40px rgba(255,60,110,.55);animation:yespulse 2s ease-in-out infinite}
+@keyframes yespulse{0%,100%{box-shadow:0 14px 40px rgba(255,60,110,.55)}
+  50%{box-shadow:0 14px 54px rgba(255,60,110,.85)}}
+.yes:hover{transform:scale(1.05)}
+.no{color:#e8b8c8;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,182,204,.35);
+  transition:left .18s,top .18s,transform .18s}
+.tries{margin-top:22px;color:#a56b80;font-size:.85rem;min-height:1.4em}
+
+.after{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;
+  background:rgba(24,3,10,.9);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .8s}
+.after.show{opacity:1;pointer-events:auto}
+.acard{width:min(92vw,540px);max-height:86dvh;overflow:auto;background:rgba(48,10,26,.95);
+  border:1px solid rgba(255,182,204,.3);border-radius:26px;padding:40px 30px;
+  box-shadow:0 30px 90px rgba(0,0,0,.7);transform:translateY(26px) scale(.94);transition:transform .8s}
+.after.show .acard{transform:none}
+.rings{font-size:3.2rem;display:inline-block;animation:ringspin 1.6s cubic-bezier(.3,1.4,.4,1) both}
+@keyframes ringspin{from{transform:rotate(-540deg) scale(0)}to{transform:rotate(0) scale(1)}}
+.saidyes{font-family:'Outfit',sans-serif;font-weight:800;letter-spacing:.22em;font-size:.95rem;
+  color:#ffd9a3;margin:12px 0 4px;text-transform:uppercase}
+.acard h2{font-family:'Great Vibes',cursive;font-weight:400;font-size:2.6rem;color:#ffb6cc;margin-bottom:16px}
+.abody{font-family:'Cormorant Garamond',serif;font-size:1.35rem;line-height:1.66;
+  white-space:pre-line;text-align:left}
+.afrom{margin-top:20px;font-family:'Great Vibes',cursive;font-size:1.9rem;color:#ffb6cc;text-align:right}
+.stamp{margin-top:24px;display:inline-block;padding:9px 20px;border-radius:12px;
+  border:1.5px dashed rgba(255,217,163,.5);color:#ffd9a3;font-size:.82rem;transform:rotate(-2deg)}
+</style>
+</head>
+<body>
+
+<div class="pre">{{ p.sender }} has something to ask you, {{ p.recipient }}…</div>
+<h1>{{ c.question }}</h1>
+<p class="sub">Choose wisely. (There is only one correct answer. 😌)</p>
+
+<div class="btns">
+  <button class="yes" id="yes">YES! 💍</button>
+  <button class="no" id="no">No</button>
+</div>
+<div class="tries" id="tries"></div>
+
+<div class="after" id="after">
+  <div class="acard">
+    <span class="rings">💍</span>
+    <div class="saidyes">✦ {{ p.recipient }} said yes ✦</div>
+    <h2>It's official!</h2>
+    <p class="abody">{{ c.message }}</p>
+    <p class="afrom">— {{ p.sender }}</p>
+    <div class="stamp" id="stamp"></div>
+  </div>
+</div>
+
+{% include 'viewers/_chrome.html' %}
+<script>
+const no = document.getElementById('no');
+const yes = document.getElementById('yes');
+const tries = document.getElementById('tries');
+const quips = ['No', 'Are you sure? 🤨', 'Really really? 🥺', 'Think again 😏',
+               'Last chance…', "I'll cry 😢", 'Can\'t catch me 😌', 'Okay bye 💨'];
+let dodges = 0;
+
+function dodge(e) {
+  e.preventDefault();
+  dodges++;
+  if (dodges >= quips.length) { no.style.display = 'none'; tries.textContent = 'The universe has decided. 💫'; return; }
+  no.style.position = 'fixed';
+  const w = no.offsetWidth, h = no.offsetHeight;
+  no.style.left = 8 + Math.random() * (innerWidth - w - 16) + 'px';
+  no.style.top = 70 + Math.random() * (innerHeight - h - 160) + 'px';
+  no.style.transform = 'scale(' + Math.max(.4, 1 - dodges * .09) + ')';
+  no.textContent = quips[dodges];
+  yes.style.transform = 'scale(' + Math.min(1.55, 1 + dodges * .07) + ')';
+  tries.textContent = 'Escape attempts: ' + dodges + ' 😅';
+}
+['pointerenter', 'touchstart', 'click'].forEach(ev => no.addEventListener(ev, dodge, { passive: false }));
+
+yes.addEventListener('click', () => {
+  document.getElementById('stamp').textContent =
+    '📜 Sealed on ' + new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) +
+    ' · legally binding in the court of us';
+  document.getElementById('after').classList.add('show');
+  window.confettiBurst(4200);
+  let n = 0;
+  const iv = setInterval(() => { if (++n > 2) clearInterval(iv); window.confettiBurst(2600); }, 1600);
+});
+
+/* falling petals */
+const glyphs = ['🌹', '🌸', '💮', '🥀', '❀'];
+setInterval(() => {
+  if (document.querySelectorAll('.petal').length > 14) return;
+  const pt = document.createElement('span');
+  pt.className = 'petal';
+  pt.textContent = glyphs[Math.random() * glyphs.length | 0];
+  pt.style.left = Math.random() * 100 + '%';
+  pt.style.fontSize = 13 + Math.random() * 14 + 'px';
+  pt.style.animationDuration = 7 + Math.random() * 6 + 's';
+  document.body.appendChild(pt);
+  setTimeout(() => pt.remove(), 14000);
+}, 900);
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+{% extends "legal/_shell.html" %}
+{% block title %}Privacy Policy — {{ brand }}{% endblock %}
+{% block legal_title %}Privacy Policy{% endblock %}
+{% block legal_body %}
+
+<p>{{ legal_name }} (“we”, “us”) operates {{ brand }}. This policy explains what personal data we
+collect, why, and what control you have over it. We have deliberately built the Service to hold as
+little data as possible, for as short a time as possible.</p>
+
+<h2>1. What we collect</h2>
+<ul>
+  <li><strong>Account details</strong> — your name and email address, and a securely hashed password
+      (we never store your password in readable form).</li>
+  <li><strong>Content you create</strong> — the messages, names, dates, choices and any photographs you
+      add to your pages, plus the 6-digit code you set.</li>
+  <li><strong>Payment records</strong> — the transaction identifier, amount, status and date returned by
+      Razorpay. <strong>We never receive or store your card, UPI or bank details.</strong></li>
+  <li><strong>Basic technical data</strong> — IP address and request logs, used for security, abuse
+      prevention and diagnosing faults.</li>
+</ul>
+
+<h2>2. Why we use it</h2>
+<p>To create and host your pages, to unlock and maintain your account access, to process payments, to
+send you account emails such as sign-in and password-reset links, to prevent abuse and fraud, and to
+comply with legal obligations. We do not use your content to train models, and we do not read your
+pages except where strictly necessary to investigate a specific abuse report or a technical fault.</p>
+
+<h2>3. What we never do</h2>
+<p><strong>We do not sell your personal data. We do not rent or trade it. We do not show third-party
+advertising, and we do not share your content with advertisers.</strong></p>
+
+<h2>4. Who we share it with</h2>
+<p>Only the service providers needed to run {{ brand }}, and only to the extent required:</p>
+<ul>
+  <li><strong>Razorpay</strong> — to take payments securely.</li>
+  <li><strong>Our hosting provider</strong> — to run the application and store data.</li>
+  <li><strong>Our email provider</strong> — to deliver account emails.</li>
+</ul>
+<p>We may also disclose data where required by law, court order, or a valid request from a public
+authority, or to protect our rights, safety, or property.</p>
+
+<h2>5. How long we keep it</h2>
+<p>This is the important part. Accounts on {{ brand }} are <strong>automatically and permanently
+deleted {{ account_ttl_days }} days after activation</strong>, together with all pages, uploaded photos and
+associated records. Deletion is automated and irreversible. We retain only a minimal record of the
+email address of a deleted account, so that we can tell a returning user that their account expired
+rather than showing a confusing error, and basic payment records where we are legally required to keep
+them for tax and accounting purposes.</p>
+
+<h2>6. Security</h2>
+<p>Traffic is encrypted in transit over HTTPS. Passwords are stored as salted hashes. Sign-in and reset
+links are cryptographically signed and expire after 30 minutes. Sensitive routes are rate-limited
+against brute-force attempts, and session cookies are HTTP-only and restricted to same-site use.</p>
+<p>No system is perfectly secure. Your page is protected by a 6-digit code that you choose and share —
+anyone holding both the link and the code can open it. Please do not put sensitive financial, health or
+confidential information into a page.</p>
+
+<h2>7. Your rights</h2>
+<p>You may access, correct or delete your data at any time. Pages can be edited or deleted from your
+dashboard, and deleting your account removes everything associated with it. Under India’s Digital
+Personal Data Protection Act, 2023 — and comparable laws elsewhere — you may also request a copy of
+your data, ask us to correct it, or withdraw consent. Write to
+<a href="mailto:{{ support_email }}">{{ support_email }}</a> and we will respond within a reasonable
+period.</p>
+
+<h2>8. Cookies</h2>
+<p>We use a single essential cookie to keep you signed in and to remember which pages you have unlocked
+during a visit. We do not use advertising or cross-site tracking cookies.</p>
+
+<h2>9. Children</h2>
+<p>The Service is not directed at children and is intended for users aged 18 and above. We do not
+knowingly collect data from children. If you believe a child has provided us data, contact us and we
+will delete it.</p>
+
+<h2>10. Changes</h2>
+<p>We may update this policy; the current version is always published here with its revision date.</p>
+
+<h2>11. Contact</h2>
+<p>{{ legal_name }}{% if business_addr %}, {{ business_addr }}{% endif %}, {{ business_city }}.<br>
+Email: <a href="mailto:{{ support_email }}">{{ support_email }}</a></p>
+
+{% endblock %}

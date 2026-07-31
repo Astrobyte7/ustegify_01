@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setup required — {{ brand if brand else 'Ustegify' }}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;
+  font-family:system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:linear-gradient(180deg,#37142b,#1c0a16);color:#f0e2ea}
+.card{width:min(94vw,660px);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);
+  border-radius:18px;padding:34px 30px}
+h1{font-size:1.5rem;margin-bottom:6px}
+.sub{color:#c4a2b6;font-size:.95rem;margin-bottom:24px}
+.item{background:rgba(255,120,120,.08);border:1px solid rgba(255,120,120,.28);
+  border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.item pre{white-space:pre-wrap;font-family:ui-monospace,'SFMono-Regular',Menlo,monospace;
+  font-size:.85rem;line-height:1.6;color:#ffd9d9;margin:0}
+.seen{margin-top:20px;padding:14px 16px;border-radius:12px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);
+  font-size:.86rem;line-height:1.9}
+.seen code{background:rgba(0,0,0,.4);padding:3px 8px;border-radius:5px;color:#9fe8cc}
+.seen .none{color:#ffb3b3;font-weight:600}
+.seen .dim{color:#8a7180;font-size:.8rem}
+.hint{margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);
+  font-size:.88rem;color:#c4a2b6;line-height:1.6}
+code{background:rgba(0,0,0,.35);padding:2px 7px;border-radius:5px;
+  font-family:ui-monospace,Menlo,monospace;font-size:.85em;color:#ffd7a8}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>⚙️ Setup required</h1>
+  <p class="sub">The app started, but it is not configured yet, so it is holding off on serving the
+    site. Nobody can sign up or pay while this page is showing.</p>
+
+  {% for p in problems %}
+    <div class="item"><pre>{{ p }}</pre></div>
+  {% endfor %}
+
+  <div class="seen">
+    <strong>Variables this deployment can actually see:</strong><br>
+    {% if env_seen %}
+      {% for v in env_seen %}<code>{{ v }}</code> {% endfor %}
+      <br><span class="dim">(names only — values are never shown)</span>
+    {% else %}
+      <span class="none">None.</span> The host is not passing any variables to this
+      process, which usually means they were added to a different service or
+      environment, or the deployment has not been restarted since you added them.
+    {% endif %}
+  </div>
+
+  <div class="hint">
+    Set these in your host's <strong>Variables</strong> tab (on Railway: your service →
+    Variables), then redeploy. Your local <code>.env</code> file is deliberately not deployed,
+    so production reads only from there.
+  </div>
+</div>
+</body>
+</html>

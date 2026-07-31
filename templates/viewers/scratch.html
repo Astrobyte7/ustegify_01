@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🎟️ A golden ticket for {{ p.recipient }}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎟️</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Great+Vibes&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;font-family:'Outfit',sans-serif;color:#fbeaf1;text-align:center;padding:44px 16px 100px;
+  background:#38270a;
+  background-image:radial-gradient(680px 460px at 50% -5%,rgba(238,201,138,.18),transparent 62%),
+                   radial-gradient(520px 380px at 6% 100%,rgba(255,92,141,.12),transparent 60%);
+}
+.pre{font-size:.8rem;letter-spacing:.26em;text-transform:uppercase;color:#c9b48a}
+h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(2.4rem,9vw,3.4rem);color:#f2d79b;margin:4px 0 2px}
+.sub{color:#c9b48a;font-size:.96rem;margin-bottom:26px}
+.ticket{
+  position:relative;width:min(92vw,460px);border-radius:22px;padding:16px;
+  background:linear-gradient(150deg,#2b2110,#1c1408);
+  border:1px solid rgba(238,201,138,.4);box-shadow:0 26px 70px rgba(0,0,0,.55);
+}
+.ticket::before,.ticket::after{content:'';position:absolute;top:50%;width:26px;height:26px;
+  border-radius:50%;background:#171004;transform:translateY(-50%);border:1px solid rgba(238,201,138,.35)}
+.ticket::before{left:-14px}.ticket::after{right:-14px}
+.zone{position:relative;border-radius:14px;overflow:hidden;min-height:250px}
+.secret{
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:14px;
+  padding:28px 24px;background:radial-gradient(120% 120% at 50% 0%,#3a1128,#20081a 70%);
+}
+.secret .body{font-family:'Cormorant Garamond',serif;font-size:1.3rem;line-height:1.6;
+  white-space:pre-line;text-align:left;color:#ffe9f2}
+.secret .from{font-family:'Great Vibes',cursive;font-size:1.8rem;color:#ffa3c0;text-align:right}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.zone.done canvas{opacity:0;pointer-events:none;transition:opacity .9s}
+.hint{margin-top:18px;color:#c9b48a;font-size:.92rem;display:inline-flex;gap:8px;align-items:center}
+.hint .coin{display:inline-block;animation:rub 1.4s ease-in-out infinite}
+@keyframes rub{0%,100%{transform:translateX(-7px) rotate(-14deg)}50%{transform:translateX(7px) rotate(14deg)}}
+.pct{margin-top:8px;font-size:.78rem;letter-spacing:.14em;color:#8a7a58;text-transform:uppercase}
+</style>
+</head>
+<body>
+
+<div class="pre">{{ p.sender }} sent you a golden ticket</div>
+<h1>Scratch &amp; win, {{ p.recipient }}</h1>
+<p class="sub">100% winning chance. Terms &amp; conditions: you must smile.</p>
+
+<div class="ticket">
+  <div class="zone" id="zone">
+    <div class="secret">
+      <p class="body">{{ c.message }}</p>
+      <p class="from">— {{ p.sender }} 💘</p>
+    </div>
+    <canvas id="foil"></canvas>
+  </div>
+</div>
+<div class="hint"><span class="coin">🪙</span> Scratch the gold foil with your finger</div>
+<div class="pct" id="pct"></div>
+
+{% include 'viewers/_chrome.html' %}
+<script>
+const zone = document.getElementById('zone');
+const cv = document.getElementById('foil');
+const ctx = cv.getContext('2d');
+let revealed = false, drawing = false, lastCheck = 0;
+
+function paintFoil() {
+  const r = zone.getBoundingClientRect();
+  cv.width = r.width * devicePixelRatio;
+  cv.height = r.height * devicePixelRatio;
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  const g = ctx.createLinearGradient(0, 0, r.width, r.height);
+  g.addColorStop(0, '#f5daa1'); g.addColorStop(.3, '#eec98a');
+  g.addColorStop(.5, '#c8964e'); g.addColorStop(.72, '#f2d79b'); g.addColorStop(1, '#d9a95c');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, r.width, r.height);
+  ctx.fillStyle = 'rgba(120,80,20,.35)';
+  ctx.font = '700 15px Outfit, sans-serif';
+  ctx.textAlign = 'center';
+  for (let y = 34; y < r.height; y += 56)
+    for (let x = 60; x < r.width; x += 150)
+      ctx.fillText('💝 SCRATCH ME 💝', x + ((y / 56) % 2) * 70, y);
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.lineWidth = 44; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+}
+paintFoil();
+
+function pos(e) {
+  const r = cv.getBoundingClientRect();
+  const t = e.touches ? e.touches[0] : e;
+  return [t.clientX - r.left, t.clientY - r.top];
+}
+function start(e) { if (revealed) return; drawing = true; const [x, y] = pos(e); ctx.beginPath(); ctx.moveTo(x, y); scratch(e); }
+function scratch(e) {
+  if (!drawing || revealed) return;
+  e.preventDefault();
+  const [x, y] = pos(e);
+  ctx.lineTo(x, y); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x, y);
+  const now = performance.now();
+  if (now - lastCheck > 400) { lastCheck = now; checkReveal(); }
+}
+function stop() { drawing = false; }
+
+function checkReveal() {
+  const d = ctx.getImageData(0, 0, cv.width, cv.height).data;
+  let clear = 0, total = 0;
+  for (let i = 3; i < d.length; i += 4 * 24) { total++; if (d[i] < 40) clear++; }
+  const pct = clear / total;
+  document.getElementById('pct').textContent = Math.min(99, Math.round(pct * 100)) + '% scratched';
+  if (pct > 0.45) reveal();
+}
+function reveal() {
+  revealed = true;
+  zone.classList.add('done');
+  document.getElementById('pct').textContent = 'WINNER! 🏆';
+  window.confettiBurst(3600);
+}
+
+cv.addEventListener('pointerdown', start);
+cv.addEventListener('pointermove', scratch);
+addEventListener('pointerup', stop);
+cv.addEventListener('touchstart', start, { passive: false });
+cv.addEventListener('touchmove', scratch, { passive: false });
+addEventListener('touchend', stop);
+</script>
+</body>
+</html>

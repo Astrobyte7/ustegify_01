@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}My pages — {{ brand }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="dash-head">
+    <div>
+      <h2 style="margin-bottom:2px">Your love pages</h2>
+      <p class="mut small">Links and secret codes for everything you've created.</p>
+    </div>
+    <a class="btn primary" href="{{ url_for('choose') }}">+ New page</a>
+  </div>
+
+  {% if account_days_left is not none %}
+  <div class="ttl-note">
+    <span>⏳</span>
+    <div>
+      {% if account_days_left <= 1 %}
+        <b>Your account expires within a day.</b>
+      {% else %}
+        <b>Your account is active for {{ account_days_left }} more day{{ '' if account_days_left == 1 else 's' }}.</b>
+      {% endif %}
+      Your one-time activation keeps every page you make live for {{ account_ttl_days }} days.
+      When it runs out, your account and all its pages are removed —
+      <a href="{{ url_for('activate', next=url_for('dashboard')) }}" style="color:var(--gold)">extend for another {{ account_ttl_days }} days</a> any time.
+    </div>
+  </div>
+  {% endif %}
+
+  {% if not pages %}
+    <div class="empty" style="margin-bottom:70px">
+      <div style="font-size:2.6rem;margin-bottom:10px">💘</div>
+      <p style="font-size:1.1rem;color:var(--ink)">No pages yet — someone's missing out on being spoiled.</p>
+      <p class="small" style="margin:8px 0 20px">Pick a template and make their day in five minutes.</p>
+      <a class="btn gold" href="{{ url_for('choose') }}">Browse templates →</a>
+    </div>
+  {% else %}
+    <div class="dash-grid">
+      {% for pg in pages %}
+      {% set t = TEMPLATES[pg.template] %}
+      <article class="pcard">
+        <div class="pthumb" style="background:{{ t.thumb }}">
+          <span>{{ t.emoji }}</span>
+          <span class="pt-name">For {{ pg.recipient }}</span>
+        </div>
+        <div class="pbody">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+            <span class="mut small">{{ t.name }}</span>
+            <span class="chip live">● Live</span>
+          </div>
+
+          <div class="copyrow"><span>🔗</span><code>{{ pg.link }}</code>
+            <button onclick="cp({{ pg.link|tojson }}, this)" title="Copy link">📋</button></div>
+          <div class="copyrow"><span>🔑</span><code style="letter-spacing:.3em">{{ pg.pin }}</code>
+            <button onclick="cp({{ pg.pin|tojson }}, this)" title="Copy code">📋</button></div>
+          <div class="pactions">
+            <a class="btn wa" href="{{ pg.wa }}" target="_blank">💬 Share</a>
+            <a class="btn ghost" href="{{ url_for('view_page', slug=pg.slug) }}" target="_blank">Open</a>
+            <a class="btn ghost" href="{{ url_for('edit', pid=pg.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('delete', pid=pg.id) }}"
+                  onsubmit="return confirm('Delete this page forever?')">
+              <button class="btn danger">Delete</button>
+            </form>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+<script>
+function cp(text, btn){
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✅';
+    setTimeout(() => btn.textContent = '📋', 1200);
+  });
+}
+</script>
+{% endblock %}
